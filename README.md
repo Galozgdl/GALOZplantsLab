@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="brand/logo/galoz-logo-ilustrado-original.png" alt="GALOZ Plants Lab" width="640">
+  <img src="brand/logo/galoz-logo-oficial.png" alt="GALOZ Plants Lab" width="640">
 </p>
 
 # GALOZ Plants Lab

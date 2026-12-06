@@ -1,6 +1,6 @@
 # Guía de identidad gráfica · GALOZ Plants Lab
 
-Esta guía parte del logo ilustrado original (`logo/galoz-logo-ilustrado-original.png`). Toma sus colores, su tipografía y su tono para que todo lo que publique GALOZ se vea como la misma marca.
+El logo oficial de GALOZ Plants Lab es la ilustración `logo/galoz-logo-oficial.png`. Es la versión principal de la marca y se usa tal cual, sin modificarla. Esta guía toma sus colores, su tipografía y su tono para que todo lo que publique GALOZ se vea como la misma marca.
 
 Para verla de forma visual, abre [`guia-de-marca.html`](guia-de-marca.html) en el navegador.
 
@@ -15,11 +15,19 @@ Tono de voz: cercano, curioso y preciso. Habla como alguien que sabe mucho de pl
 
 ## Logo
 
-| Versión | Archivo | Cuándo usarla |
+### Logo oficial
+
+`logo/galoz-logo-oficial.png` es el logo de la marca y siempre tiene prioridad. Úsalo en portada de web, empaques, carteles, etiquetas y cualquier pieza donde se vea a buen tamaño (mínimo 600 px de ancho o 12 cm impreso). No se redibuja, no se recolorea y no se le quitan ni agregan elementos.
+
+`logo/galoz-logo-oficial-recorte.png` es el mismo logo con menos margen de papel, para formatos cuadrados o verticales. No cambia nada de la ilustración.
+
+### Adaptaciones del logo oficial
+
+Estas versiones no reemplazan al logo oficial. Son adaptaciones fieles de sus letras y colores para los casos donde la ilustración no se alcanza a leer o no se puede imprimir. Úsalas solo cuando el logo oficial no funcione.
+
+| Adaptación | Archivo | Cuándo usarla |
 |---|---|---|
-| Logo ilustrado | `logo/galoz-logo-ilustrado-original.png` | Pieza principal: portada de web, empaques, carteles, etiquetas grandes. Mínimo 600 px de ancho. |
-| Recorte ilustrado | `logo/galoz-logo-ilustrado-recorte.png` | Formatos verticales o cuadrados, como portada de Instagram o etiqueta de maceta. |
-| Wordmark | `logo/galoz-wordmark.svg` | Cuando la ilustración no se lee: encabezados, facturas, firmas de correo, tamaños chicos. |
+| Wordmark | `logo/galoz-wordmark.svg` | Tamaños chicos: encabezados, facturas, firmas de correo. |
 | Wordmark horizontal | `logo/galoz-horizontal.svg` | Barras de navegación y espacios bajos y anchos. |
 | Monograma | `logo/galoz-monograma.svg` | Avatar de redes, favicon, sellos, stickers. |
 | Negativo | `logo/*-negativo.svg` | Sobre fondo verde selva o fotos oscuras. |
@@ -33,7 +41,7 @@ Los PNG listos para usar están en `png/` (monograma en 32, 180, 512 y 1024 px).
 - Tamaño mínimo del wordmark: 120 px de ancho en pantalla o 30 mm impreso. Por debajo de eso usa el monograma.
 - Sobre fotos, coloca el logo en una zona limpia o usa la versión negativa.
 - No cambies los colores, no estires el logo, no le pongas sombras ni contornos y no lo pongas sobre fondos saturados.
-- El logo ilustrado va siempre sobre papel herbario o blanco cálido, nunca sobre verde oscuro.
+- El logo oficial va siempre sobre papel herbario o blanco cálido, nunca sobre verde oscuro.
 
 ## Color
 
@@ -80,4 +88,4 @@ Los nombres científicos van en Cormorant Garamond itálica: *Alocasia cuprea*, 
 
 ## Archivos fuente
 
-Los SVG del wordmark y del monograma se generaron a partir de las fuentes, con el texto convertido a trazos, así que no necesitan las fuentes instaladas para verse bien.
+El logo oficial se guarda tal como se entregó. Los SVG de las adaptaciones se generaron con las fuentes de esta guía, elegidas por su parecido con las letras del logo, y tienen el texto convertido a trazos, así que no necesitan las fuentes instaladas. Si en algún momento existe el archivo vectorial del logo oficial, conviene rehacer las adaptaciones a partir de él.
