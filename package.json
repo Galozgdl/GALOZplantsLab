@@ -1,0 +1,36 @@
+{
+  "name": "galoz-plants-lab-web",
+  "version": "0.1.0",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/galozgdl/galozplantslab.git"
+  },
+  "bugs": {
+    "url": "https://github.com/galozgdl/galozplantslab/issues"
+  },
+  "homepage": "https://github.com/galozgdl/galozplantslab#readme",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@supabase/supabase-js": "^2.120.0",
+    "canvas-confetti": "^1.9.4",
+    "leaflet": "^1.9.4",
+    "motion": "^15.0.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-leaflet": "^5.0.0"
+  },
+  "devDependencies": {
+    "@fontsource-variable/cormorant-garamond": "^5.3.1",
+    "@fontsource-variable/montserrat": "^5.3.1",
+    "@tailwindcss/vite": "^4.3.5",
+    "@vitejs/plugin-react": "^6.3.1",
+    "tailwindcss": "^4.3.5",
+    "vite": "^8.4.1"
+  }
+}

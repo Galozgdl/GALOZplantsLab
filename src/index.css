@@ -1,0 +1,43 @@
+@import "tailwindcss";
+@import "@fontsource-variable/cormorant-garamond";
+@import "@fontsource-variable/cormorant-garamond/wght-italic.css";
+@import "@fontsource-variable/montserrat";
+@import "leaflet/dist/leaflet.css";
+
+@theme {
+  --font-sans: "Montserrat Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Cormorant Garamond Variable", Georgia, serif;
+
+  --color-selva: #273720;
+  --color-selva-2: #34482b;
+  --color-terracota: #8b3a1f;
+  --color-terracota-claro: #d9a07f;
+  --color-papel: #f3eee7;
+  --color-papel-2: #ebe4d9;
+  --color-musgo: #5f6447;
+  --color-corteza: #4d321a;
+  --color-tinta: #2a2411;
+  --color-arcilla: #b69c74;
+  --color-salvia: #b3b794;
+}
+
+@layer base {
+  html { scroll-behavior: smooth; scroll-padding-top: 5rem; }
+  body { @apply bg-papel text-tinta font-sans antialiased; }
+  ::selection { background: var(--color-salvia); color: var(--color-selva); }
+}
+
+/* Textura de papel herbario, como el fondo del logo */
+.grain::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 60;
+  opacity: 0.07;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+.leaflet-container { font-family: var(--font-sans); background: var(--color-papel-2); }
+.no-scrollbar { scrollbar-width: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
