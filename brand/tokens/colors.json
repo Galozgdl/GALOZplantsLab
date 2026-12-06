@@ -1,0 +1,13 @@
+{
+  "galoz": {
+    "verde-selva":     { "hex": "#273720", "rgb": "39, 55, 32",    "uso": "Color principal. Nombre GALOZ, títulos, fondos oscuros." },
+    "terracota":       { "hex": "#8B3A1F", "rgb": "139, 58, 31",   "uso": "Acento. PLANTS LAB, botones, enlaces, precios." },
+    "papel-herbario":  { "hex": "#F3EEE7", "rgb": "243, 238, 231", "uso": "Fondo principal. Sustituye al blanco puro." },
+    "verde-musgo":     { "hex": "#5F6447", "rgb": "95, 100, 71",   "uso": "Texto secundario, iconos, bordes." },
+    "corteza":         { "hex": "#4D321A", "rgb": "77, 50, 26",    "uso": "Texto alterno cálido, detalles de madera y raíz." },
+    "tinta":           { "hex": "#2A2411", "rgb": "42, 36, 17",    "uso": "Texto largo y versión a una tinta." },
+    "arcilla":         { "hex": "#B69C74", "rgb": "182, 156, 116", "uso": "Decorativo: macetas, separadores, etiquetas. No para texto." },
+    "salvia":          { "hex": "#B3B794", "rgb": "179, 183, 148", "uso": "Decorativo: fondos suaves, matraz, tarjetas. No para texto." },
+    "terracota-claro": { "hex": "#D9A07F", "rgb": "217, 160, 127", "uso": "Acento sobre fondos verde selva." }
+  }
+}

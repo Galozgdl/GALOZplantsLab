@@ -1,0 +1,31 @@
+/* GALOZ Plants Lab · tokens de marca */
+@import url("https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Montserrat:wght@400;500;600&display=swap");
+
+:root {
+  /* Colores */
+  --galoz-verde-selva: #273720;
+  --galoz-terracota: #8B3A1F;
+  --galoz-papel-herbario: #F3EEE7;
+  --galoz-verde-musgo: #5F6447;
+  --galoz-corteza: #4D321A;
+  --galoz-tinta: #2A2411;
+  --galoz-arcilla: #B69C74;
+  --galoz-salvia: #B3B794;
+  --galoz-terracota-claro: #D9A07F;
+
+  /* Roles */
+  --color-fondo: var(--galoz-papel-herbario);
+  --color-texto: var(--galoz-tinta);
+  --color-titulo: var(--galoz-verde-selva);
+  --color-acento: var(--galoz-terracota);
+  --color-texto-suave: var(--galoz-verde-musgo);
+
+  /* Tipografía */
+  --fuente-display: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+  --fuente-texto: "Montserrat", "Helvetica Neue", Arial, sans-serif;
+  --tracking-etiqueta: 0.18em;
+
+  /* Forma */
+  --radio: 6px;
+  --radio-pildora: 999px;
+}

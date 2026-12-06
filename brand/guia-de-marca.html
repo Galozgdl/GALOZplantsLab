@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GALOZ Plants Lab · Guía de marca</title>
+<link rel="icon" href="png/galoz-monograma-32.png">
+<link rel="stylesheet" href="tokens/tokens.css">
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--color-fondo); color: var(--color-texto); font: 400 16px/1.6 var(--fuente-texto); }
+  main { max-width: 1040px; margin: 0 auto; padding: 48px 24px 96px; }
+  h1, h2, h3 { font-family: var(--fuente-display); color: var(--color-titulo); font-weight: 600; line-height: 1.1; margin: 0 0 12px; }
+  h1 { font-size: 56px; }
+  h2 { font-size: 34px; margin-top: 72px; padding-top: 24px; border-top: 1px solid var(--galoz-arcilla); }
+  h3 { font-size: 22px; }
+  .etiqueta { font: 600 13px var(--fuente-texto); letter-spacing: var(--tracking-etiqueta); text-transform: uppercase; color: var(--color-acento); }
+  .hero { text-align: center; }
+  .hero img { width: 100%; max-width: 820px; display: block; margin: 0 auto 8px; }
+  p.lead { font-size: 18px; max-width: 680px; color: var(--color-texto-suave); }
+  .grid { display: grid; gap: 20px; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
+  .card { background: #fff8; border: 1px solid #b69c7466; border-radius: var(--radio); padding: 20px; }
+  .card img { width: 100%; height: 140px; object-fit: contain; display: block; margin-bottom: 12px; }
+  .card.oscuro { background: var(--galoz-verde-selva); color: var(--galoz-papel-herbario); }
+  .card.oscuro .etiqueta { color: var(--galoz-terracota-claro); }
+  .swatch { border-radius: var(--radio); overflow: hidden; border: 1px solid #0001; }
+  .swatch .chip { height: 110px; }
+  .swatch .info { padding: 12px 14px; background: #fff9; font-size: 14px; }
+  .swatch b { display: block; font-family: var(--fuente-display); font-size: 20px; color: var(--color-titulo); }
+  code { font-size: 13px; }
+  .tipo-display { font-family: var(--fuente-display); font-size: 64px; color: var(--color-titulo); line-height: 1; }
+  .tipo-texto { font-family: var(--fuente-texto); font-size: 40px; font-weight: 600; color: var(--color-acento); letter-spacing: .12em; }
+  .ok, .no { font-size: 15px; }
+  .ok li::marker { content: "✓  "; color: var(--galoz-verde-selva); }
+  .no li::marker { content: "✕  "; color: var(--galoz-terracota); }
+  .barra { display: flex; height: 36px; border-radius: var(--radio); overflow: hidden; margin: 12px 0; }
+  .btn { display: inline-block; padding: 12px 26px; border-radius: var(--radio-pildora); background: var(--galoz-terracota); color: var(--galoz-papel-herbario); font: 600 13px var(--fuente-texto); letter-spacing: var(--tracking-etiqueta); text-transform: uppercase; text-decoration: none; }
+  .btn.sec { background: transparent; color: var(--galoz-verde-selva); border: 1.5px solid var(--galoz-verde-selva); }
+  .producto { display: grid; grid-template-columns: 160px 1fr; gap: 20px; align-items: center; }
+  .producto .foto { height: 160px; border-radius: var(--radio); background: var(--galoz-salvia); display: grid; place-items: center; }
+  .producto .foto img { width: 70%; }
+  em.sci { font-family: var(--fuente-display); font-size: 22px; color: var(--galoz-corteza); }
+</style>
+</head>
+<body>
+<main>
+  <section class="hero">
+    <img src="logo/galoz-logo-ilustrado-original.png" alt="Logo ilustrado de GALOZ Plants Lab">
+    <div class="etiqueta">Guía de identidad gráfica</div>
+  </section>
+
+  <h2>Personalidad</h2>
+  <p class="lead">Un laboratorio de plantas raras con alma de herbario: ilustración de grabado, papel cálido y tonos de tierra, con el orden y la precisión de la ciencia.</p>
+  <div class="grid">
+    <div class="card"><div class="etiqueta">Botánico</div><p>Hojas de aroides, carnívoras y tillandsias dibujadas con detalle.</p></div>
+    <div class="card"><div class="etiqueta">Científico</div><p>Matraces, raíces a la vista y nombres correctos de cada especie.</p></div>
+    <div class="card"><div class="etiqueta">Cercano</div><p>Explica con paciencia, comparte lo que sabe y no presume.</p></div>
+  </div>
+
+  <h2>Logo</h2>
+  <div class="grid">
+    <div class="card"><img src="logo/galoz-logo-ilustrado-recorte.png" alt=""><div class="etiqueta">Ilustrado</div><p>Pieza principal. Mínimo 600 px.</p></div>
+    <div class="card"><img src="logo/galoz-wordmark.svg" alt=""><div class="etiqueta">Wordmark</div><p>Encabezados, documentos y tamaños chicos.</p></div>
+    <div class="card"><img src="logo/galoz-horizontal.svg" alt=""><div class="etiqueta">Horizontal</div><p>Navegación y espacios bajos.</p></div>
+    <div class="card"><img src="logo/galoz-monograma.svg" alt=""><div class="etiqueta">Monograma</div><p>Avatar, favicon y sellos.</p></div>
+    <div class="card oscuro"><img src="logo/galoz-wordmark-negativo.svg" alt=""><div class="etiqueta">Negativo</div><p>Sobre verde selva o fotos oscuras.</p></div>
+    <div class="card oscuro"><img src="logo/galoz-monograma-negativo.svg" alt=""><div class="etiqueta">Monograma negativo</div><p>Perfiles en fondo oscuro.</p></div>
+  </div>
+  <div class="grid" style="margin-top:20px">
+    <div class="card"><h3>Sí</h3><ul class="ok"><li>Margen libre igual a la altura de la G.</li><li>Wordmark de al menos 120 px de ancho.</li><li>Ilustrado solo sobre papel o blanco cálido.</li></ul></div>
+    <div class="card"><h3>No</h3><ul class="no"><li>Estirar, rotar o recolorear.</li><li>Sombras, contornos o degradados.</li><li>Fondos saturados o fotos con mucho ruido.</li></ul></div>
+  </div>
+
+  <h2>Color</h2>
+  <div class="barra" title="60 / 25 / 10 / 5">
+    <div style="flex:60;background:#F3EEE7;border:1px solid #0001"></div><div style="flex:25;background:#273720"></div><div style="flex:10;background:#B69C74"></div><div style="flex:5;background:#8B3A1F"></div>
+  </div>
+  <p style="font-size:14px;color:var(--color-texto-suave)">Proporción sugerida: 60 % papel · 25 % verde selva · 10 % apoyo · 5 % terracota.</p>
+  <div class="grid" id="paleta"></div>
+
+  <h2>Tipografía</h2>
+  <div class="grid">
+    <div class="card"><div class="tipo-display">Aa</div><h3>Cormorant Garamond</h3><p>Títulos y nombres de plantas. Pesos 600–700. Itálica para nombres científicos.</p></div>
+    <div class="card"><div class="tipo-texto">AA</div><h3>Montserrat</h3><p>Texto, botones y etiquetas. Pesos 400–600. Etiquetas en mayúsculas con 0.18 em.</p></div>
+  </div>
+
+  <h2>Aplicación</h2>
+  <div class="card producto">
+    <div class="foto"><img src="logo/galoz-monograma.svg" alt=""></div>
+    <div>
+      <div class="etiqueta">Aroides · Raras</div>
+      <h3 style="font-size:30px">Alocasia de hoja metálica</h3>
+      <em class="sci">Alocasia cuprea</em>
+      <p>Hoja gruesa con brillo cobrizo. Luz indirecta brillante, sustrato aireado y humedad alta.</p>
+      <a class="btn" href="#">Ver planta</a> <a class="btn sec" href="#">Guía de cuidado</a>
+    </div>
+  </div>
+</main>
+<script>
+fetch('tokens/colors.json').then(r=>r.json()).then(d=>{
+  const g=document.getElementById('paleta');
+  Object.entries(d.galoz).forEach(([k,v])=>{
+    const n=k.replace(/-/g,' ').replace(/^./,c=>c.toUpperCase());
+    g.insertAdjacentHTML('beforeend',`<div class="swatch"><div class="chip" style="background:${v.hex}"></div><div class="info"><b>${n}</b><code>${v.hex}</code> · <code>rgb(${v.rgb})</code><br>${v.uso}</div></div>`);
+  });
+}).catch(()=>{document.getElementById('paleta').textContent='Abre esta guía desde un servidor o desde GitHub Pages para ver la paleta (ver tokens/colors.json).';});
+</script>
+</body>
+</html>
