@@ -6,7 +6,7 @@ Para verla de forma visual, abre [`guia-de-marca.html`](guia-de-marca.html) en e
 
 ## Personalidad
 
-GALOZ es un laboratorio de plantas raras: Philodendron, Monstera, Alocasia y Anthurium, propagadas en vidrio. La marca mezcla dos mundos.
+GALOZ es un laboratorio de plantas exóticas: Philodendron, Monstera, Alocasia y Anthurium, propagadas en vidrio. La marca mezcla dos mundos.
 
 - **Botánico y artesanal:** ilustración tipo grabado, papel de herbario, tonos de tierra.
 - **Científico y cuidadoso:** matraces, orden, nombres correctos de las especies.

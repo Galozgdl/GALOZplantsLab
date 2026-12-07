@@ -20,7 +20,7 @@ const PREGUNTAS = [
     a: "Viajan en caja, protegidas y con la humedad que necesita su etapa. Cada planta lleva su guía de cuidado. Al llegar, déjala unos días en luz indirecta para que se adapte.",
   },
   {
-    q: "¿Las plantas raras son difíciles de cuidar?",
+    q: "¿Las plantas exóticas son difíciles de cuidar?",
     a: "Algunas sí piden más humedad o luz. En cada planta te decimos el nivel de cuidado, y si tienes dudas después de la compra nos puedes escribir.",
   },
   {

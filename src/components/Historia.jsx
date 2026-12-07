@@ -11,7 +11,7 @@ const CAPITULOS = [
   {
     id: "que-cultivamos",
     kicker: "01 · Qué cultivamos",
-    titulo: ["Plantas raras,", "bien cuidadas."],
+    titulo: ["Plantas exóticas,", "bien cuidadas."],
     cuerpo: "Trabajamos cuatro especies. Las propagamos y aclimatamos en el laboratorio antes de que lleguen a tu casa.",
     lado: "izq",
     fondo: "#E2E4DC",
@@ -321,7 +321,7 @@ export default function Historia() {
             transition={{ delay: 0.9 }}
             className="mt-2 max-w-sm font-display text-2xl text-selva italic md:text-3xl"
           >
-            Plantas raras, del frasco a tu casa.
+            Plantas exóticas, del frasco a tu casa.
           </motion.p>
           <motion.div
             initial={{ opacity: 0, y: 20 }}

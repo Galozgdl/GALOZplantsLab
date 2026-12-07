@@ -2,6 +2,10 @@
 
 Entradas de la más reciente a la más antigua. Cada entrada: fecha, alcance, archivos, pruebas reales, commit/estado de Git, estado de producción y siguiente paso.
 
+## "Plantas raras" → "plantas exóticas" · 6 de diciembre de 2026
+
+Pedido del propietario: el laboratorio se describe como de **plantas exóticas**. Cambiado en portada, capítulo "Qué cultivamos", lema del pie, preguntas frecuentes, meta descripción (`index.html`) y guía de marca. Pruebas: `npm test` 6/6, build correcto, `dist` sin "plantas raras". Publicado en `dev` y `main`; zip regenerado.
+
 ## Estructura maestra y continuidad · 6 de diciembre de 2026
 
 Se agregó la estructura usada en los demás desarrollos del propietario (referencia: ILYTM): `SYSTEM_PROMPT.md`, `AGENTS.md`, `docs/` (ALCANCE, PENDIENTES, SEGUIMIENTO_DESPLIEGUE, ARQUITECTURA, IDENTIDAD_VISUAL, PROMPT_CONTINUIDAD, PROMPT_SUPABASE, evidencias), `.github/workflows/ci.yml`, `tests/catalogo.test.mjs`, `scripts/` (conversión de fotos y mapa), `.env.example`. Ramas: se crea `dev` como rama de trabajo; `main` queda como producción; `web` queda como histórica, ya integrada en `main`, sin uso. Pruebas: `npm test` 6/6 y `npm run build` correctos. Sin cambios de comportamiento del sitio. Siguiente paso: Supabase del propietario.
