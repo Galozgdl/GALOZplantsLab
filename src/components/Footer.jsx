@@ -11,6 +11,15 @@ export default function Footer() {
           <p className="mt-4 font-display text-4xl font-semibold">GALOZ</p>
           <p className="text-[10px] font-semibold tracking-[0.3em] text-terracota-claro uppercase">Plants Lab</p>
           <p className="mt-4 max-w-sm text-papel/70">{SITIO.lema}</p>
+          <div className="mt-6 flex gap-3">
+            <a href={SITIO.redes.instagram} target="_blank" rel="noopener" aria-label="Instagram de GALOZ Plants Lab" className="grid size-11 place-items-center rounded-full border border-papel/25 hover:bg-papel hover:text-selva">
+              <Icono.instagram className="size-5" />
+            </a>
+            <a href={SITIO.redes.facebook} target="_blank" rel="noopener" aria-label="Facebook de GALOZ Plants Lab" className="grid size-11 place-items-center rounded-full border border-papel/25 hover:bg-papel hover:text-selva">
+              <Icono.facebook className="size-5" />
+            </a>
+          </div>
+          <p className="mt-3 text-sm text-papel/70">@GalozPlantsLab</p>
         </div>
         <div>
           <p className="text-xs font-semibold tracking-[0.2em] text-terracota-claro uppercase">Explora</p>
@@ -27,6 +36,7 @@ export default function Footer() {
         <div>
           <p className="text-xs font-semibold tracking-[0.2em] text-terracota-claro uppercase">Contacto</p>
           <p className="mt-4 text-papel/80">{SITIO.ciudad}</p>
+          <p className="text-papel/80">Pago electrónico: Clip o Mercado Pago</p>
           <p className="text-papel/80">{SITIO.horario}</p>
           {SITIO.telefonos.map((t) => (
             <p key={t.numero} className="text-papel/80">

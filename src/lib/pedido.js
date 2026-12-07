@@ -21,7 +21,7 @@ export async function enviarPedido(datos, lineas, zona) {
       p_zona: zona.id,
       p_direccion: datos.direccion,
       p_fecha: datos.fecha || null,
-      p_notas: datos.notas,
+      p_notas: `${datos.notas} · Pago: ${datos.pago}`,
       p_items: lineas.map((l) => ({ producto_id: l.p.id, cantidad: l.qty })),
     });
     if (error) {
@@ -31,6 +31,13 @@ export async function enviarPedido(datos, lineas, zona) {
       folio = data.folio;
       total = Number(data.total);
     }
+  }
+
+  // Sin base de datos, el folio se arma con la fecha y 4 caracteres al azar
+  if (!folio) {
+    const d = new Date();
+    const f = `${String(d.getFullYear()).slice(2)}${String(d.getMonth() + 1).padStart(2, "0")}${String(d.getDate()).padStart(2, "0")}`;
+    folio = `GZ-${f}-${Math.random().toString(36).slice(2, 6).toUpperCase()}`;
   }
 
   const fecha = datos.fecha
@@ -46,17 +53,18 @@ export async function enviarPedido(datos, lineas, zona) {
         : `• ${l.qty} × ${l.p.nombre} (${etapa(l.p)}) — ${mxn(precioUnitario(l.p, l.qty))} c/u = *${mxn(importe(l.p, l.qty))}*`
     ),
     "",
-    `Subtotal: ${mxn(t.subtotal)}`,
+    t.porDefinir ? null : `Subtotal: ${mxn(t.subtotal)}`,
     t.ahorro > 0 ? `Ahorro por mayoreo: -${mxn(t.ahorro)}` : null,
-    `Envío (${zona.nombre}): ${zona.envio ? mxn(zona.envio) : "gratis"}`,
-    t.porDefinir ? `*Total: por confirmar* (${t.porDefinir} sin precio publicado)` : `*Total: ${mxn(total)}*`,
+    `Envío (${zona.nombre}): ${t.porDefinir ? "por confirmar" : zona.envio ? mxn(zona.envio) : "gratis"}`,
+    t.porDefinir ? "*Total: por confirmar*" : `*Total: ${mxn(total)}*`,
     "",
     `👤 ${datos.nombre}`,
     `📞 ${datos.telefono}`,
     `✉️ ${datos.email}`,
-    datos.direccion ? `📍 ${datos.direccion}` : null,
-    fecha ? `📅 Para el ${fecha}` : null,
-    datos.notas ? `📝 ${datos.notas}` : null,
+    `📍 ${datos.direccion}`,
+    `🏠 Referencias: ${datos.notas}`,
+    `📅 Entrega: ${fecha}`,
+    `💳 Pago: ${SITIO.pagos.find((p) => p.id === datos.pago)?.label || datos.pago}`,
   ]
     .filter((x) => x !== null)
     .join("\n");

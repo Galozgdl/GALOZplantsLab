@@ -5,6 +5,7 @@ import { Icono, cx } from "./ui";
 
 export const NAV = [
   { id: "catalogo", label: "Catálogo" },
+  { id: "galeria", label: "Galería" },
   { id: "servicios", label: "Servicios" },
   { id: "zonas", label: "Zonas" },
   { id: "como", label: "Cómo pedir" },

@@ -1,6 +1,7 @@
 import Header from "./components/Header";
 import Historia from "./components/Historia";
 import Catalogo from "./components/Catalogo";
+import Galeria from "./components/Galeria";
 import Servicios from "./components/Servicios";
 import Zonas from "./components/Zonas";
 import ComoPedir from "./components/ComoPedir";
@@ -16,6 +17,7 @@ export default function App() {
       <main>
         <Historia />
         <Catalogo />
+        <Galeria />
         <Servicios />
         <Zonas />
         <ComoPedir />

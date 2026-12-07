@@ -165,9 +165,9 @@ function Escenario({ progreso, desk }) {
   const reducido = useReducedMotion();
   const vw = (n) => `${n}vw`;
   const vh = (n) => `${n}vh`;
-  const x = useTransform(progreso, STOPS, desk ? [0, 24, -24, 24, -24, 0].map(vw) : [0, 0, 0, 0, 0, 0].map(vw));
-  const y = useTransform(progreso, STOPS, desk ? [4, 0, 2, 0, 2, 34].map(vh) : [10, -33, -33, -33, -33, 30].map(vh));
-  const scale = useTransform(progreso, STOPS, desk ? [1, 0.92, 0.92, 0.92, 0.95, 0.42] : [0.72, 0.42, 0.4, 0.4, 0.42, 0.36]);
+  const x = useTransform(progreso, STOPS, desk ? [25, 24, -24, 24, -24, 0].map(vw) : [0, 0, 0, 0, 0, 0].map(vw));
+  const y = useTransform(progreso, STOPS, desk ? [6, 0, 2, 0, 2, 34].map(vh) : [27, -33, -33, -33, -33, 30].map(vh));
+  const scale = useTransform(progreso, STOPS, desk ? [1, 0.92, 0.92, 0.92, 0.95, 0.42] : [0.46, 0.42, 0.4, 0.4, 0.42, 0.36]);
   const rotate = useTransform(progreso, STOPS, [-4, 8, -10, 8, -6, 0]);
   const opacity = useTransform(progreso, [0, 0.93, 1], [1, 1, 0]);
 
@@ -275,8 +275,8 @@ export default function Historia() {
   const { scrollYProgress } = useScroll({ target: track, offset: ["start start", "end end"] });
   const progreso = useSpring(scrollYProgress, { stiffness: 90, damping: 22, mass: 0.6 });
   const fondo = useTransform(progreso, STOPS, ["#F3EEE7", "#E2E4DC", "#E4E6D6", "#EFE0D4", "#E7E1D0", "#F3EEE7"]);
-  const palabraY = useTransform(scrollYProgress, [0, 0.16], ["0%", "-35%"]);
-  const palabraOp = useTransform(scrollYProgress, [0, 0.16], [1, 0.08]);
+  const palabraY = useTransform(scrollYProgress, [0, 0.16], ["0%", "-20%"]);
+  const palabraOp = useTransform(scrollYProgress, [0, 0.12], [1, 0]);
 
   useEffect(() => {
     if (reducido) return;
@@ -291,44 +291,48 @@ export default function Historia() {
       <Particulas progreso={progreso} />
       <motion.div style={{ backgroundColor: fondo }} className="absolute inset-0 -z-10" />
 
-      <section id="top" className="relative flex h-[100svh] min-h-[620px] flex-col items-center justify-center overflow-hidden px-5">
-        <motion.p
-          initial={{ opacity: 0, y: 20 }}
-          animate={listo ? { opacity: 1, y: 0 } : {}}
-          transition={{ delay: 0.6 }}
-          className="absolute top-24 right-5 left-5 z-30 text-center text-[10px] font-semibold tracking-[0.3em] text-terracota uppercase sm:text-xs"
-        >
-          Laboratorio de cultivo in vitro · Guadalajara
-        </motion.p>
-        <motion.div style={{ y: palabraY, opacity: palabraOp }} className="relative z-10 flex flex-col items-center select-none">
-          <h1 className="flex overflow-hidden font-display text-[26vw] leading-[0.8] font-semibold tracking-[0.02em] text-selva md:text-[19vw]">
-            {"GALOZ".split("").map((l, i) => (
-              <motion.span
-                key={i}
-                initial={{ y: "120%", rotate: 6 }}
-                animate={listo ? { y: 0, rotate: 0 } : {}}
-                transition={{ delay: 0.1 + i * 0.06, duration: 1.1, ease: [0.16, 1, 0.3, 1] }}
-                className="inline-block"
-              >
-                {l}
-              </motion.span>
-            ))}
-          </h1>
-          <p className="mt-2 text-sm font-semibold tracking-[0.6em] text-terracota uppercase sm:text-lg">Plants Lab</p>
-        </motion.div>
+      <section id="top" className="relative flex min-h-[100svh] items-start px-5 pt-24 md:items-center md:pt-16">
         <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={listo ? { opacity: 1, y: 0 } : {}}
-          transition={{ delay: 1.2 }}
-          className="absolute bottom-10 z-40 flex flex-col items-center gap-4"
+          style={{ y: palabraY, opacity: palabraOp }}
+          className="relative z-40 mx-auto flex w-full max-w-6xl flex-col items-center text-center md:items-start md:text-left"
         >
-          <p className="max-w-xs text-center font-display text-2xl text-selva italic">Plantas raras, del frasco a tu casa.</p>
-          <div className="flex flex-wrap justify-center gap-3">
+          <motion.p
+            initial={{ opacity: 0, y: 20 }}
+            animate={listo ? { opacity: 1, y: 0 } : {}}
+            transition={{ delay: 0.2 }}
+            className="text-[10px] font-semibold tracking-[0.3em] text-terracota uppercase sm:text-xs"
+          >
+            Laboratorio de cultivo in vitro · Guadalajara
+          </motion.p>
+          {/* Logo oficial, sin alterar */}
+          <motion.img
+            src="/brand/galoz-logo-oficial.png"
+            alt="GALOZ Plants Lab"
+            initial={{ opacity: 0, scale: 0.94 }}
+            animate={listo ? { opacity: 1, scale: 1 } : {}}
+            transition={{ delay: 0.3, duration: 1, ease: [0.16, 1, 0.3, 1] }}
+            style={{ maskImage: "radial-gradient(ellipse 72% 78% at center, #000 62%, transparent 100%)", WebkitMaskImage: "radial-gradient(ellipse 72% 78% at center, #000 62%, transparent 100%)" }}
+            className="mt-3 w-[min(100%,560px)] mix-blend-multiply md:-ml-6 md:w-[min(50vw,640px)]"
+          />
+          <motion.p
+            initial={{ opacity: 0, y: 20 }}
+            animate={listo ? { opacity: 1, y: 0 } : {}}
+            transition={{ delay: 0.9 }}
+            className="mt-2 max-w-sm font-display text-2xl text-selva italic md:text-3xl"
+          >
+            Plantas raras, del frasco a tu casa.
+          </motion.p>
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={listo ? { opacity: 1, y: 0 } : {}}
+            transition={{ delay: 1.1 }}
+            className="mt-6 flex flex-wrap justify-center gap-3 md:justify-start"
+          >
             <Boton onClick={() => ir("catalogo")}>Arma tu pedido</Boton>
             <Boton variante="borde" className="bg-papel/60" onClick={() => ir("zonas")}>
               Zonas de entrega
             </Boton>
-          </div>
+          </motion.div>
         </motion.div>
       </section>
 
