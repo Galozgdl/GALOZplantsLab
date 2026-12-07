@@ -9,11 +9,25 @@ const principal = PLANTAS_BASE.find((p) => p.slug === PLANTA_PRINCIPAL) || PLANT
 
 const CAPITULOS = [
   {
-    id: "lineas-hero",
-    kicker: "01 · In vitro",
-    titulo: ["Nacen en", "el laboratorio."],
-    cuerpo: "Propagamos aroides raras por cultivo de tejidos, en campana de flujo laminar y medio estéril. Así salen plantas sanas, libres de plagas y fieles a su variegación.",
+    id: "que-cultivamos",
+    kicker: "01 · Qué cultivamos",
+    titulo: ["Plantas raras,", "bien cuidadas."],
+    cuerpo: "Trabajamos cuatro especies de aroides. Las propagamos y aclimatamos en el laboratorio antes de que lleguen a tu casa.",
     lado: "izq",
+    fondo: "#E2E4DC",
+    items: ["Philodendron", "Monstera", "Alocasia", "Anthurium"],
+    cta: { label: "Ver catálogo", to: "catalogo" },
+    badges: [
+      ["4", "especies"],
+      ["Variegadas", "y de colección"],
+    ],
+  },
+  {
+    id: "lineas-hero",
+    kicker: "02 · In vitro",
+    titulo: ["Nacen en", "el laboratorio."],
+    cuerpo: "Propagamos nuestras plantas por cultivo de tejidos, en campana de flujo laminar y medio estéril. Así salen plantas sanas, libres de plagas y fieles a su variegación.",
+    lado: "der",
     fondo: "#E4E6D6",
     items: ["Cultivo de tejidos en medio estéril", "Libres de plagas y enfermedades", "Puedes comprarlas recién salidas del frasco"],
     cta: { label: "Ver plantas in vitro", to: "catalogo" },
@@ -24,10 +38,10 @@ const CAPITULOS = [
   },
   {
     id: "para-quien",
-    kicker: "02 · Aclimatación",
+    kicker: "03 · Aclimatación",
     titulo: ["Del frasco", "a la maceta."],
     cuerpo: "Las pasamos a sustrato aireado y las aclimatamos poco a poco a la humedad de afuera. Es la etapa más delicada, y la hacemos nosotros.",
-    lado: "der",
+    lado: "izq",
     fondo: "#EFE0D4",
     items: ["Sustrato con perlita y corteza", "Humedad controlada día a día", "Se venden ya enraizadas y estables"],
     cta: { label: "Ver plántulas aclimatadas", to: "catalogo" },
@@ -38,10 +52,10 @@ const CAPITULOS = [
   },
   {
     id: "donde",
-    kicker: "03 · Planta terminada",
+    kicker: "04 · Planta terminada",
     titulo: ["Lista para", "tu colección."],
     cuerpo: "Plantas desarrolladas con varias hojas y su variegación a la vista. Entregamos en la zona metropolitana de Guadalajara con su guía de cuidado.",
-    lado: "izq",
+    lado: "der",
     fondo: "#E7E1D0",
     items: ["1 · Armas tu pedido aquí", "2 · Revisas tu zona de entrega", "3 · Te confirmamos por WhatsApp"],
     cta: { label: "Ver zonas de entrega", to: "zonas" },
@@ -53,7 +67,7 @@ const CAPITULOS = [
 ];
 
 // Puntos de la animación: portada, capítulo 1, 2, 3 y cierre (fracción del recorrido)
-const STOPS = [0, 0.27, 0.54, 0.81, 1];
+const STOPS = [0, 0.21, 0.42, 0.63, 0.84, 1];
 
 function useEsEscritorio() {
   const [desk, setDesk] = useState(() => (typeof window === "undefined" ? true : window.matchMedia("(min-width: 900px)").matches));
@@ -151,10 +165,10 @@ function Escenario({ progreso, desk }) {
   const reducido = useReducedMotion();
   const vw = (n) => `${n}vw`;
   const vh = (n) => `${n}vh`;
-  const x = useTransform(progreso, STOPS, desk ? [0, 24, -24, 24, 0].map(vw) : [0, 0, 0, 0, 0].map(vw));
-  const y = useTransform(progreso, STOPS, desk ? [4, 0, 2, 0, 34].map(vh) : [10, -33, -33, -33, 30].map(vh));
-  const scale = useTransform(progreso, STOPS, desk ? [1, 0.92, 0.92, 0.95, 0.42] : [0.72, 0.4, 0.4, 0.42, 0.36]);
-  const rotate = useTransform(progreso, STOPS, [-4, 8, -10, 5, 0]);
+  const x = useTransform(progreso, STOPS, desk ? [0, 24, -24, 24, -24, 0].map(vw) : [0, 0, 0, 0, 0, 0].map(vw));
+  const y = useTransform(progreso, STOPS, desk ? [4, 0, 2, 0, 2, 34].map(vh) : [10, -33, -33, -33, -33, 30].map(vh));
+  const scale = useTransform(progreso, STOPS, desk ? [1, 0.92, 0.92, 0.92, 0.95, 0.42] : [0.72, 0.42, 0.4, 0.4, 0.42, 0.36]);
+  const rotate = useTransform(progreso, STOPS, [-4, 8, -10, 8, -6, 0]);
   const opacity = useTransform(progreso, [0, 0.93, 1], [1, 1, 0]);
 
   // Al hacer scroll rápido la planta se mece, como la paleta
@@ -163,10 +177,10 @@ function Escenario({ progreso, desk }) {
   const meneo = useSpring(useTransform(vel, [-2000, 0, 2000], [-9, 0, 9], { clamp: true }), { stiffness: 120, damping: 14 });
   const giroY = useSpring(useTransform(vel, [-2000, 0, 2000], [25, 0, -25], { clamp: true }), { stiffness: 80, damping: 16 });
 
-  // Cambia de etapa según el capítulo: terminada → in vitro → aclimatada → terminada
-  const opTerminada = useTransform(progreso, [0, 0.13, 0.2, 0.67, 0.74, 1], [1, 1, 0, 0, 1, 1]);
-  const opVitro = useTransform(progreso, [0.13, 0.2, 0.4, 0.47], [0, 1, 1, 0]);
-  const opAclimatada = useTransform(progreso, [0.4, 0.47, 0.67, 0.74], [0, 1, 1, 0]);
+  // Cambia de etapa según el capítulo: terminada (portada y especies) → in vitro → aclimatada → terminada
+  const opTerminada = useTransform(progreso, [0, 0.29, 0.35, 0.7, 0.76, 1], [1, 1, 0, 0, 1, 1]);
+  const opVitro = useTransform(progreso, [0.29, 0.35, 0.49, 0.55], [0, 1, 1, 0]);
+  const opAclimatada = useTransform(progreso, [0.49, 0.55, 0.7, 0.76], [0, 1, 1, 0]);
 
   return (
     <motion.div style={{ opacity }} className="pointer-events-none fixed inset-0 z-20 grid place-items-center">
@@ -260,9 +274,9 @@ export default function Historia() {
   const [listo, setListo] = useState(!!reducido);
   const { scrollYProgress } = useScroll({ target: track, offset: ["start start", "end end"] });
   const progreso = useSpring(scrollYProgress, { stiffness: 90, damping: 22, mass: 0.6 });
-  const fondo = useTransform(progreso, STOPS, ["#F3EEE7", "#E4E6D6", "#EFE0D4", "#E7E1D0", "#F3EEE7"]);
-  const palabraY = useTransform(scrollYProgress, [0, 0.2], ["0%", "-35%"]);
-  const palabraOp = useTransform(scrollYProgress, [0, 0.2], [1, 0.08]);
+  const fondo = useTransform(progreso, STOPS, ["#F3EEE7", "#E2E4DC", "#E4E6D6", "#EFE0D4", "#E7E1D0", "#F3EEE7"]);
+  const palabraY = useTransform(scrollYProgress, [0, 0.16], ["0%", "-35%"]);
+  const palabraOp = useTransform(scrollYProgress, [0, 0.16], [1, 0.08]);
 
   useEffect(() => {
     if (reducido) return;

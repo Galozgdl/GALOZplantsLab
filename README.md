@@ -4,7 +4,7 @@
 
 # GALOZ Plants Lab
 
-Repositorio del proyecto GALOZ Plants Lab, laboratorio de plantas raras: aroides, carnívoras, tillandsias y propagación.
+Repositorio del proyecto GALOZ Plants Lab, laboratorio de plantas raras: Philodendron, Monstera, Alocasia y Anthurium, propagadas in vitro.
 
 ## Página web
 
