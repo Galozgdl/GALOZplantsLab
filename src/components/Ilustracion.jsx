@@ -51,6 +51,23 @@ function contorno(tipo, L, rnd) {
       return `M0 0 C ${P(s(0.2), s(0.14), s(0.58), s(0.06), s(0.58), s(-0.36))} C ${P(s(0.58), s(-0.76), s(0.22), s(-0.98), 0, -L)} C ${P(
         s(-0.22), s(-0.98), s(-0.58), s(-0.76), s(-0.58), s(-0.36)
       )} C ${P(s(-0.58), s(0.06), s(-0.2), s(0.14), 0, 0)} Z`;
+    case "ovalada":
+      // Hoya: hoja ovalada, gruesa y con punta corta
+      return `M0 0 C ${P(s(0.3), s(-0.02), s(0.4), s(-0.4), s(0.32), s(-0.7))} C ${P(s(0.24), s(-0.92), s(0.06), s(-0.98), 0, -L)} C ${P(
+        s(-0.06), s(-0.98), s(-0.24), s(-0.92), s(-0.32), s(-0.7)
+      )} C ${P(s(-0.4), s(-0.4), s(-0.3), s(-0.02), 0, 0)} Z`;
+    case "lanceolada":
+      // Monstera lechleriana / ZZ: ovalada alargada
+      return `M0 0 C ${P(s(0.22), s(-0.06), s(0.3), s(-0.42), s(0.24), s(-0.7))} C ${P(s(0.18), s(-0.9), s(0.05), s(-0.98), 0, -L)} C ${P(
+        s(-0.05), s(-0.98), s(-0.18), s(-0.9), s(-0.24), s(-0.7)
+      )} C ${P(s(-0.3), s(-0.42), s(-0.22), s(-0.06), 0, 0)} Z`;
+    case "violin":
+      // Ficus pandurata: ancha arriba, cintura en medio
+      return `M0 0 C ${P(s(0.18), s(-0.02), s(0.26), s(-0.2), s(0.22), s(-0.38))} C ${P(s(0.18), s(-0.52), s(0.4), s(-0.6), s(0.38), s(-0.82))} C ${P(
+        s(0.36), s(-0.98), s(0.12), s(-1.02), 0, -L
+      )} C ${P(s(-0.12), s(-1.02), s(-0.36), s(-0.98), s(-0.38), s(-0.82))} C ${P(s(-0.4), s(-0.6), s(-0.18), s(-0.52), s(-0.22), s(-0.38))} C ${P(
+        s(-0.26), s(-0.2), s(-0.18), s(-0.02), 0, 0
+      )} Z`;
     case "platano":
       return `M0 0 C ${P(s(0.2), s(-0.04), s(0.24), s(-0.62), s(0.07), s(-0.98))} C ${P(s(0.03), s(-1.02), s(-0.03), s(-1.02), s(-0.07), s(-0.98))} C ${P(
         s(-0.24), s(-0.62), s(-0.2), s(-0.04), 0, 0
@@ -86,12 +103,23 @@ function contorno(tipo, L, rnd) {
 // Ancho aproximado de media hoja a la altura y (fracción de L, negativa hacia arriba)
 function medioAncho(tipo, t) {
   // t de 0 (base) a 1 (punta)
-  const k = { corazon: 0.45, sagitada: 0.4, escamas: 0.48, deliciosa: 0.58, platano: 0.22, flama: 0.38, fuego: 0.32 }[tipo] || 0.45;
+  const k = { ovalada: 0.38, lanceolada: 0.28, violin: 0.34, corazon: 0.45, sagitada: 0.4, escamas: 0.48, deliciosa: 0.58, platano: 0.22, flama: 0.38, fuego: 0.32 }[tipo] || 0.45;
   return k * Math.sin(Math.PI * Math.min(1, 0.15 + t * 0.95)) * (tipo === "platano" ? 1 : 1);
 }
 
 // Cortes de la Monstera: rajaduras desde el borde y agujeros junto a la vena
 function cortes(tipo, L, rnd, madurez) {
+  if (tipo === "lanceolada" && madurez >= 0.5) {
+    // Monstera lechleriana: solo agujeros alargados junto a la vena
+    const out = [];
+    for (const sg of [1, -1])
+      for (let i = 0; i < 4; i++) {
+        const hy = -L * (0.2 + i * 0.17 + rnd() * 0.04);
+        const hx = sg * L * (0.1 + rnd() * 0.04);
+        out.push(`M${P(hx - L * 0.035, hy)} a ${P(L * 0.035, L * 0.014)} 0 1 0 ${r1(L * 0.07)} 0 a ${P(L * 0.035, L * 0.014)} 0 1 0 ${r1(-L * 0.07)} 0 Z`);
+      }
+    return out;
+  }
   if (tipo !== "deliciosa" || madurez < 0.5) return [];
   const out = [];
   const n = 4;
@@ -172,6 +200,11 @@ function variegacion(ilu, L, rnd) {
       const c = tonos[Math.floor(rnd() * tonos.length)];
       formas.push(blob((rnd() - 0.5) * L * 0.8, -L * (0.2 + rnd() * 0.8), L * (0.05 + rnd() * 0.15), L * (0.03 + rnd() * 0.08), rnd() * 180, c, 0.8));
     }
+  } else if (varieg === "rosa-menta") {
+    // Polly Pink Mint: hojas con zonas rosas y verde menta
+    const sg = rnd() > 0.5 ? 1 : -1;
+    if (rnd() > 0.4) formas.push({ t: "p", d: `M0 ${r1(L * 0.2)} L ${P(sg * L, L * 0.2)} L ${P(sg * L, -L * 1.1)} L 0 ${r1(-L * 1.1)} Z`, fill: crema, op: 0.95 });
+    for (let i = 0; i < 40; i++) formas.push(blob((rnd() - 0.5) * L * 0.9, -L * rnd(), L * (0.01 + rnd() * 0.04), L * (0.006 + rnd() * 0.015), rnd() * 180, rnd() > 0.5 ? crema : "#BFE3C8", 0.8));
   } else if (varieg === "rayas-rosa") {
     for (let i = 0; i < 18; i++) {
       const y = -L * (0.05 + rnd() * 0.9);
@@ -186,8 +219,8 @@ function variegacion(ilu, L, rnd) {
 
 // ---------- Hoja completa ----------
 
-function Hoja({ uid, ilu, L, x, y, ang, rnd, madurez = 1 }) {
-  const tipo = ilu.hoja;
+function Hoja({ uid, ilu, L, x, y, ang, rnd, madurez = 1, tipo: forzado }) {
+  const tipo = forzado || ilu.hoja;
   const d = contorno(tipo, L, rnd);
   const cs = cortes(tipo, L, rnd, madurez);
   const vs = venas(tipo, L);
@@ -305,14 +338,52 @@ function componer(ilu, etapa, seed) {
     }
   };
 
+  const especial = (escala, oy) => {
+    if (ilu.forma === "zz") {
+      const n = Math.round(3 + escala * 2);
+      for (let k = 0; k < n; k++) {
+        const t = n === 1 ? 0 : k / (n - 1) - 0.5;
+        const alto = (150 + rnd() * 70) * escala;
+        const ex = 200 + t * 170 * escala;
+        const ey = oy - alto;
+        tallos.push({ d: `M${P(200 + t * 20, oy)} Q ${P(200 + t * 50 * escala, oy - alto * 0.5, ex, ey)}`, w: 5 * escala + 1 });
+        const pares = Math.round(3 + escala * 2);
+        for (let j = 0; j < pares; j++) {
+          const u = 0.3 + (j / pares) * 0.7;
+          const px = 200 + t * 20 + (ex - 200 - t * 20) * u * u;
+          const py = oy - alto * u;
+          for (const sg of [1, -1]) hojas.push({ L: (34 + rnd() * 8) * (0.5 + escala * 0.5), x: px, y: py, ang: t * 30 + sg * (55 - u * 20), madurez: 1, orden: u, tipo: "lanceolada" });
+        }
+        hojas.push({ L: 36 * (0.5 + escala * 0.5), x: ex, y: ey, ang: t * 30, madurez: 1, orden: 1, tipo: "lanceolada" });
+      }
+      return true;
+    }
+    if (ilu.forma === "ficus" && escala > 0.6) {
+      const alto = 205 * escala;
+      tallos.push({ d: `M200 ${oy} Q 196 ${r1(oy - alto * 0.5)} 202 ${r1(oy - alto)}`, w: 9 });
+      const n = Math.round(3 + escala * 3);
+      for (let j = 0; j < n; j++) {
+        const u = 0.25 + (j / n) * 0.8;
+        const sg = j % 2 ? 1 : -1;
+        const py = oy - alto * u;
+        hojas.push({ L: (92 + rnd() * 18) * escala, x: 200, y: py, ang: sg * (68 - u * 45) + (rnd() - 0.5) * 10, madurez: 1, orden: u });
+      }
+      return true;
+    }
+    return false;
+  };
+
   if (etapa === "in-vitro") {
-    agregar(ilu.hoja === "platano" ? 2 : 3, 38, 16, 200, 386, 80, 70, 0.3);
+    if (!especial(0.4, 386)) agregar(ilu.hoja === "platano" ? 2 : 3, 38, 16, 200, 386, 80, 70, 0.3);
     for (let i = 0; i < 6; i++) raices.push(`M${P(196 + (rnd() - 0.5) * 10, 388)} q ${P((rnd() - 0.5) * 40, 20, (rnd() - 0.5) * 60, 40 + rnd() * 10)}`);
   } else if (etapa === "aclimatada") {
-    if (ilu.hoja === "platano") tallos.push({ d: "M200 392 L200 330", w: 14 });
-    agregar(3, 62, 22, 200, ilu.hoja === "platano" ? 336 : 392, 90, ilu.hoja === "platano" ? 40 : 80, 0.55);
+    if (!especial(0.65, 392)) {
+      if (ilu.hoja === "platano") tallos.push({ d: "M200 392 L200 330", w: 14 });
+      agregar(3, 62, 22, 200, ilu.hoja === "platano" ? 336 : 392, 90, ilu.hoja === "platano" ? 40 : 80, 0.55);
+    }
   } else {
-    if (ilu.hoja === "platano") {
+    if (especial(1, 372)) {
+    } else if (ilu.hoja === "platano") {
       tallos.push({ d: "M200 372 L200 262", w: 24 });
       agregar(5, 128, 26, 200, 268, 130, 60, 1);
     } else {
