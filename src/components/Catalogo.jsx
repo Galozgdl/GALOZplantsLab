@@ -5,7 +5,7 @@ import { useCarrito } from "../context/Carrito";
 import { ETAPAS } from "../data/plantas";
 import { esMayoreo, mxn, precioUnitario, textoPrecio, tienePrecio } from "../lib/precio";
 import { waLink } from "../config";
-import PlantaArte from "./PlantaArte";
+import Ilustracion from "./Ilustracion";
 import { Icono, Kicker, Titulo, cx } from "./ui";
 
 const normal = (s = "") => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
@@ -31,31 +31,50 @@ function Cantidad({ qty, onChange, className }) {
 }
 
 function Fotos({ p, className }) {
+  const slides = [null, ...(p.fotos || [])];
   const [i, setI] = useState(0);
-  if (!p.fotos?.length) return <PlantaArte planta={p} className={className} />;
+  const actual = slides[i];
   return (
-    <div className={cx("relative overflow-hidden bg-papel-2", className)}>
+    <div className={cx("relative overflow-hidden", className)} style={{ background: p.fondo }}>
       <AnimatePresence initial={false} mode="popLayout">
-        <motion.img
-          key={p.fotos[i]}
-          src={p.fotos[i]}
-          alt={`${p.nombre}, foto ${i + 1}`}
-          loading="lazy"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          transition={{ duration: 0.35 }}
-          className="absolute inset-0 h-full w-full object-cover"
-        />
+        {actual === null ? (
+          <motion.div
+            key="ilustracion"
+            initial={{ opacity: 0, scale: 0.96 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.35 }}
+            className="absolute inset-0 flex items-end justify-center pt-4"
+          >
+            <span aria-hidden className="absolute top-1/2 left-1/2 size-[70%] -translate-1/2 rounded-full bg-papel/45" />
+            <Ilustracion
+              ilustracion={p.ilustracion}
+              etapa={p.etapa}
+              className="relative h-full w-auto transition-transform duration-700 ease-out group-hover:-translate-y-2 group-hover:rotate-[-2deg]"
+            />
+          </motion.div>
+        ) : (
+          <motion.img
+            key={actual}
+            src={actual}
+            alt={`${p.nombre}, foto ${i}`}
+            loading="lazy"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.35 }}
+            className="absolute inset-0 h-full w-full object-cover"
+          />
+        )}
       </AnimatePresence>
-      {p.fotos.length > 1 && (
+      {slides.length > 1 && (
         <div className="absolute inset-x-0 bottom-3 flex justify-center gap-1.5">
-          {p.fotos.map((f, k) => (
+          {slides.map((f, k) => (
             <button
-              key={f}
+              key={f || "ilu"}
               onClick={() => setI(k)}
-              aria-label={`Ver foto ${k + 1}`}
-              className={cx("h-1.5 cursor-pointer rounded-full transition-all", k === i ? "w-5 bg-papel" : "w-1.5 bg-papel/60")}
+              aria-label={k === 0 ? "Ver ilustración" : `Ver foto ${k}`}
+              className={cx("h-1.5 cursor-pointer rounded-full shadow transition-all", k === i ? "w-5 bg-selva" : "w-1.5 bg-selva/35")}
             />
           ))}
         </div>

@@ -3,7 +3,7 @@ import { useCarrito } from "../context/Carrito";
 import { useCatalogo } from "../context/Catalogo";
 import { esMayoreo, importe, mxn, precioUnitario, textoPrecio, totales } from "../lib/precio";
 import { ETAPAS } from "../data/plantas";
-import PlantaArte from "./PlantaArte";
+import Ilustracion from "./Ilustracion";
 import { Boton, Icono, cx } from "./ui";
 
 export function BotonFlotante() {
@@ -80,11 +80,9 @@ export default function Carrito() {
                 <ul className="flex-1 divide-y divide-selva/10 overflow-y-auto px-6">
                   {lineas.map(({ p, qty }) => (
                     <li key={p.id} className="flex gap-4 py-4">
-                      {p.fotos?.length ? (
-                        <img src={p.fotos[0]} alt="" className="size-20 shrink-0 rounded-2xl object-cover" />
-                      ) : (
-                        <PlantaArte planta={p} className="size-20 shrink-0 rounded-2xl [&>span]:hidden" />
-                      )}
+                      <div className="grid size-20 shrink-0 place-items-end overflow-hidden rounded-2xl" style={{ background: p.fondo }}>
+                        <Ilustracion ilustracion={p.ilustracion} etapa={p.etapa} sombra={false} className="h-full w-auto" />
+                      </div>
                       <div className="min-w-0 flex-1">
                         <p className="font-semibold leading-tight text-selva">{p.nombre}</p>
                         <p className="text-[11px] font-semibold tracking-[0.14em] text-terracota uppercase">{ETAPAS.find((e) => e.id === p.etapa)?.label}</p>

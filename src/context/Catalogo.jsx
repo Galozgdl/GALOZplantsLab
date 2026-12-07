@@ -1,10 +1,18 @@
 import { createContext, useContext, useEffect, useState } from "react";
 import { supabase } from "../lib/supabase";
-import { PLANTAS } from "../data/plantas";
+import { PLANTAS, PLANTAS_BASE } from "../data/plantas";
 import { ZONAS } from "../data/zonas";
 
 const Ctx = createContext(null);
 const num = (o, campos) => ({ ...o, ...Object.fromEntries(campos.map((c) => [c, Number(o[c]) || 0])) });
+// Precio nulo = "por definir"; no lo convertimos a 0
+const precioONulo = (v) => (v === null || v === undefined || v === "" ? null : Number(v));
+// Los productos de la BD toman la ilustración de su planta local
+const conIlustracion = (d) => {
+  const base = PLANTAS_BASE.find((b) => b.slug === d.planta);
+  const fondo = d.fondo || base?.fondo || "#E4E6D6";
+  return { ...d, fondo, color2: fondo, ilustracion: d.ilustracion || base?.ilustracion || PLANTAS_BASE[0].ilustracion };
+};
 
 export function CatalogoProvider({ children }) {
   const [estado, setEstado] = useState({ productos: PLANTAS, zonas: ZONAS, fuente: "local" });
@@ -23,7 +31,7 @@ export function CatalogoProvider({ children }) {
           return;
         }
         setEstado({
-          productos: p.data.map((d) => num(d, ["precio", "precio_mayoreo", "mayoreo_min"])),
+          productos: p.data.map((d) => conIlustracion({ ...num(d, ["mayoreo_min"]), precio: precioONulo(d.precio), precio_mayoreo: precioONulo(d.precio_mayoreo) })),
           zonas: z.data.map((d) => num(d, ["envio", "minimo"])),
           fuente: "bd",
         });
