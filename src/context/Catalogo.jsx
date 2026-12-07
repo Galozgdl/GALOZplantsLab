@@ -2,6 +2,7 @@ import { createContext, useContext, useEffect, useState } from "react";
 import { supabase } from "../lib/supabase";
 import { PLANTAS, PLANTAS_BASE } from "../data/plantas";
 import { ZONAS } from "../data/zonas";
+import { INVENTARIO_INICIAL } from "../data/inventario";
 
 const Ctx = createContext(null);
 const num = (o, campos) => ({ ...o, ...Object.fromEntries(campos.map((c) => [c, Number(o[c]) || 0])) });
@@ -16,6 +17,24 @@ const conIlustracion = (d) => {
 
 export function CatalogoProvider({ children }) {
   const [estado, setEstado] = useState({ productos: PLANTAS, zonas: ZONAS, fuente: "local" });
+  const [inventario, setInventario] = useState(INVENTARIO_INICIAL);
+
+  // Inventario que capturan los administradores (tabla "inventario")
+  useEffect(() => {
+    if (!supabase) return;
+    let vivo = true;
+    supabase
+      .from("inventario")
+      .select("*")
+      .then(({ data, error }) => {
+        if (!vivo) return;
+        if (error) return console.info("[inventario] usando inventario local", error.message);
+        setInventario(data || []);
+      });
+    return () => {
+      vivo = false;
+    };
+  }, []);
 
   useEffect(() => {
     if (!supabase) return;
@@ -42,7 +61,7 @@ export function CatalogoProvider({ children }) {
     };
   }, []);
 
-  return <Ctx.Provider value={estado}>{children}</Ctx.Provider>;
+  return <Ctx.Provider value={{ ...estado, inventario }}>{children}</Ctx.Provider>;
 }
 
 export const useCatalogo = () => useContext(Ctx);

@@ -41,3 +41,13 @@ Pendiente antes de publicar: número de WhatsApp, precios y existencias reales, 
 | Verde selva | Terracota | Papel herbario |
 |---|---|---|
 | `#273720` | `#8B3A1F` | `#F3EEE7` |
+
+## Inventario (panel /admin con login de Google)
+
+1. En Supabase > SQL Editor corre `supabase/inventario.sql` (antes cambia `admin1@gmail.com` por los correos de los administradores).
+2. En Supabase > Authentication > Providers activa **Google** con el Client ID y Client Secret de Google Cloud.
+3. En Google Cloud, en el cliente OAuth, agrega como URI de redirección autorizado `https://<tu-proyecto>.supabase.co/auth/v1/callback`.
+4. En Supabase > Authentication > URL Configuration pon la URL del sitio y agrega `https://<tu-dominio>/admin` en Redirect URLs.
+5. Compila con `VITE_SUPABASE_URL` y `VITE_SUPABASE_ANON_KEY` en `.env` y sube el zip.
+
+Sin Supabase, el catálogo muestra el inventario inicial: todas las plantas en proceso, in vitro.

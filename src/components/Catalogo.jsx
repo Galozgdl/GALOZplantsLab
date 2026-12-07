@@ -5,6 +5,7 @@ import { useCarrito } from "../context/Carrito";
 import { ETAPAS } from "../data/plantas";
 import { esMayoreo, mxn, precioUnitario, textoPrecio, tienePrecio } from "../lib/precio";
 import { waLink } from "../config";
+import { textoInventario } from "../data/inventario";
 import Ilustracion from "./Ilustracion";
 import { Icono, Kicker, Titulo, cx } from "./ui";
 
@@ -85,8 +86,10 @@ function Fotos({ p, className }) {
 
 export function Tarjeta({ p }) {
   const { items, setQty, agregar } = useCarrito();
+  const { inventario } = useCatalogo();
   const qty = items[p.id] || 0;
   const mayoreo = esMayoreo(p, qty);
+  const inv = textoInventario(inventario?.filter((f) => f.planta === p.planta && f.etapa === p.etapa));
   return (
     <motion.article
       layout
@@ -101,6 +104,16 @@ export function Tarjeta({ p }) {
         <span className="absolute top-3 left-3 rounded-full bg-selva/90 px-3 py-1 text-[10px] font-semibold tracking-[0.18em] text-papel uppercase">
           {ETAPAS.find((e) => e.id === p.etapa)?.corto || p.etapa}
         </span>
+        {inv && (
+          <span
+            className={cx(
+              "absolute top-11 left-3 rounded-full px-3 py-1 text-[10px] font-semibold tracking-[0.14em] uppercase",
+              inv.tono === "ok" ? "bg-papel text-selva" : inv.tono === "proceso" ? "bg-terracota-claro text-selva" : "bg-corteza/85 text-papel"
+            )}
+          >
+            {inv.texto}
+          </span>
+        )}
         <AnimatePresence>
           {qty > 0 && (
             <motion.span

@@ -161,7 +161,7 @@ function Particula({ p, progreso }) {
   );
 }
 
-function Escenario({ progreso, desk }) {
+function Escenario({ progreso, crudo, desk }) {
   const reducido = useReducedMotion();
   const vw = (n) => `${n}vw`;
   const vh = (n) => `${n}vh`;
@@ -169,7 +169,8 @@ function Escenario({ progreso, desk }) {
   const y = useTransform(progreso, STOPS, desk ? [6, 0, 2, 0, 2, 34].map(vh) : [27, -33, -33, -33, -33, 30].map(vh));
   const scale = useTransform(progreso, STOPS, desk ? [1, 0.92, 0.92, 0.92, 0.95, 0.42] : [0.46, 0.42, 0.4, 0.4, 0.42, 0.36]);
   const rotate = useTransform(progreso, STOPS, [-4, 8, -10, 8, -6, 0]);
-  const opacity = useTransform(progreso, [0, 0.93, 1], [1, 1, 0]);
+  // Se oculta con el scroll real (sin resorte) para que no quede un fantasma sobre el catálogo
+  const opacity = useTransform(crudo, [0, 0.9, 0.97], [1, 1, 0]);
 
   // Al hacer scroll rápido la planta se mece, como la paleta
   const { scrollY } = useScroll();
@@ -287,7 +288,7 @@ export default function Historia() {
   return (
     <div ref={track} className="relative">
       <Cargador listo={listo} />
-      <Escenario progreso={progreso} desk={desk} />
+      <Escenario progreso={progreso} crudo={scrollYProgress} desk={desk} />
       <Particulas progreso={progreso} />
       <motion.div style={{ backgroundColor: fondo }} className="absolute inset-0 -z-10" />
 
