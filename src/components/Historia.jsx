@@ -12,7 +12,7 @@ const CAPITULOS = [
     id: "que-cultivamos",
     kicker: "01 · Qué cultivamos",
     titulo: ["Plantas raras,", "bien cuidadas."],
-    cuerpo: "Trabajamos cuatro especies de aroides. Las propagamos y aclimatamos en el laboratorio antes de que lleguen a tu casa.",
+    cuerpo: "Trabajamos cuatro especies. Las propagamos y aclimatamos en el laboratorio antes de que lleguen a tu casa.",
     lado: "izq",
     fondo: "#E2E4DC",
     items: ["Philodendron", "Monstera", "Alocasia", "Anthurium"],

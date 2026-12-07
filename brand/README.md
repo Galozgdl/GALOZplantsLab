@@ -6,7 +6,7 @@ Para verla de forma visual, abre [`guia-de-marca.html`](guia-de-marca.html) en e
 
 ## Personalidad
 
-GALOZ es un laboratorio de plantas raras: aroides, carnívoras, tillandsias y propagación en vidrio. La marca mezcla dos mundos.
+GALOZ es un laboratorio de plantas raras: Philodendron, Monstera, Alocasia y Anthurium, propagadas en vidrio. La marca mezcla dos mundos.
 
 - **Botánico y artesanal:** ilustración tipo grabado, papel de herbario, tonos de tierra.
 - **Científico y cuidadoso:** matraces, orden, nombres correctos de las especies.
@@ -84,7 +84,7 @@ Los nombres científicos van en Cormorant Garamond itálica: *Alocasia cuprea*, 
 
 - Ilustración con línea fina tipo grabado y color apagado, como el logo.
 - Fotos con luz natural y suave sobre fondos neutros (madera clara, lino, papel o pared cálida). Evita fondos blancos de estudio y filtros saturados.
-- Motivos que se repiten: hojas de aroides, matraces y tubos de ensayo, raíces, macetas de barro.
+- Motivos que se repiten: hojas de Monstera, Alocasia y Philodendron, matraces y tubos de ensayo, raíces, macetas de barro.
 
 ## Archivos fuente
 

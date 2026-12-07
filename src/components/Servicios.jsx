@@ -21,7 +21,7 @@ const SERVICIOS = [
   },
   {
     t: "Talleres de propagación",
-    d: "Aprende a aclimatar plantas in vitro y a reproducir tus aroides. Grupos chicos, con material incluido.",
+    d: "Aprende a aclimatar plantas in vitro y a reproducir tus plantas. Grupos chicos, con material incluido.",
     precio: "Cupo limitado",
     wa: "Hola, quiero información de los talleres de propagación.",
     c: "#5F6447",
