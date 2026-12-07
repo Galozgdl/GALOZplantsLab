@@ -1,7 +1,8 @@
 import { motion, AnimatePresence } from "motion/react";
 import { useCarrito } from "../context/Carrito";
 import { useCatalogo } from "../context/Catalogo";
-import { esMayoreo, importe, mxn, precioUnitario, totales } from "../lib/precio";
+import { esMayoreo, importe, mxn, precioUnitario, textoPrecio, totales } from "../lib/precio";
+import { ETAPAS } from "../data/plantas";
 import PlantaArte from "./PlantaArte";
 import { Boton, Icono, cx } from "./ui";
 
@@ -22,7 +23,7 @@ export function BotonFlotante() {
           <span className="flex items-center gap-2 text-sm font-semibold whitespace-nowrap">
             <Icono.bolsa className="size-4 text-terracota-claro" /> {piezas} {piezas === 1 ? "planta" : "plantas"}
           </span>
-          <span className="rounded-full bg-terracota-claro px-4 py-2 font-display text-xl font-bold whitespace-nowrap text-selva">{mxn(t.total)}</span>
+          <span className="rounded-full bg-terracota-claro px-4 py-2 font-display text-xl font-bold whitespace-nowrap text-selva">{t.porDefinir ? "Ver pedido" : mxn(t.total)}</span>
         </motion.button>
       )}
     </AnimatePresence>
@@ -79,11 +80,16 @@ export default function Carrito() {
                 <ul className="flex-1 divide-y divide-selva/10 overflow-y-auto px-6">
                   {lineas.map(({ p, qty }) => (
                     <li key={p.id} className="flex gap-4 py-4">
-                      <PlantaArte planta={p} className="size-20 shrink-0 rounded-2xl [&>span]:hidden" />
+                      {p.fotos?.length ? (
+                        <img src={p.fotos[0]} alt="" className="size-20 shrink-0 rounded-2xl object-cover" />
+                      ) : (
+                        <PlantaArte planta={p} className="size-20 shrink-0 rounded-2xl [&>span]:hidden" />
+                      )}
                       <div className="min-w-0 flex-1">
                         <p className="font-semibold leading-tight text-selva">{p.nombre}</p>
+                        <p className="text-[11px] font-semibold tracking-[0.14em] text-terracota uppercase">{ETAPAS.find((e) => e.id === p.etapa)?.label}</p>
                         <p className={cx("text-xs", esMayoreo(p, qty) ? "font-semibold text-terracota" : "text-musgo")}>
-                          {mxn(precioUnitario(p, qty))} c/u{esMayoreo(p, qty) && " · mayoreo"}
+                          {textoPrecio(precioUnitario(p, qty))}{precioUnitario(p, qty) !== null && " c/u"}{esMayoreo(p, qty) && " · mayoreo"}
                         </p>
                         <div className="mt-2 flex items-center justify-between">
                           <div className="flex items-center rounded-full border border-selva/15">
@@ -95,7 +101,7 @@ export default function Carrito() {
                               <Icono.mas className="size-3.5" />
                             </button>
                           </div>
-                          <span className="font-display text-xl font-bold text-selva">{mxn(importe(p, qty))}</span>
+                          <span className="font-display text-xl font-bold text-selva">{importe(p, qty) === null ? "—" : mxn(importe(p, qty))}</span>
                         </div>
                       </div>
                     </li>
@@ -124,7 +130,7 @@ export default function Carrito() {
                   <dl className="mt-4 space-y-1 text-sm">
                     <div className="flex justify-between">
                       <dt className="text-musgo">Subtotal</dt>
-                      <dd>{mxn(t.subtotal)}</dd>
+                      <dd>{t.porDefinir && !t.subtotal ? "—" : mxn(t.subtotal)}</dd>
                     </div>
                     {t.ahorro > 0 && (
                       <div className="flex justify-between text-terracota">
@@ -138,9 +144,14 @@ export default function Carrito() {
                     </div>
                     <div className="flex justify-between pt-2 font-display text-2xl font-bold text-selva">
                       <dt>Total</dt>
-                      <dd>{mxn(t.total)}</dd>
+                      <dd>{t.porDefinir ? "Por confirmar" : mxn(t.total)}</dd>
                     </div>
                   </dl>
+                  {t.porDefinir > 0 && (
+                    <p className="mt-2 rounded-xl bg-salvia/30 px-3 py-2 text-xs text-selva">
+                      Algunas plantas aún no tienen precio publicado. Te confirmamos el total por WhatsApp.
+                    </p>
+                  )}
                   {zona && t.faltaMinimo > 0 && (
                     <p className="mt-2 rounded-xl bg-terracota/10 px-3 py-2 text-xs text-terracota">
                       El mínimo para {zona.nombre} es {mxn(zona.minimo)}. Te faltan {mxn(t.faltaMinimo)}.

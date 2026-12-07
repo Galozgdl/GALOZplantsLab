@@ -2,7 +2,7 @@
 export const SITIO = {
   nombre: "GALOZ",
   sufijo: "Plants Lab",
-  lema: "Laboratorio de plantas raras. Aroides, carnívoras y tillandsias propagadas con cuidado en Guadalajara, Jalisco.",
+  lema: "Laboratorio de cultivo in vitro de plantas raras en Guadalajara, Jalisco. Del frasco a tu casa.",
   ciudad: "Guadalajara, Jal.",
   // PENDIENTE: poner el número real en VITE_WHATSAPP (.env) o aquí.
   whatsapp: (import.meta.env.VITE_WHATSAPP || "").replace(/\D/g, ""),

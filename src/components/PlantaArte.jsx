@@ -4,8 +4,7 @@ const SILUETAS = {
   hoja: "M50 12 C 78 30, 82 62, 50 90 C 18 62, 22 30, 50 12 Z",
   "hoja-larga": "M50 6 C 70 30, 66 70, 50 96 C 34 70, 30 30, 50 6 Z",
   corazon: "M50 90 C 18 66, 14 38, 30 26 C 40 19, 48 24, 50 34 C 52 24, 60 19, 70 26 C 86 38, 82 66, 50 90 Z",
-  monstera:
-    "M50 12 C 80 22, 88 58, 54 90 L 50 70 L 44 90 C 14 60, 18 26, 50 12 Z M40 40 a4 6 0 1 0 0.1 0 Z M60 44 a4 6 0 1 0 0.1 0 Z",
+  monstera: "M50 10 C 82 18, 90 52, 56 90 L 50 92 L 44 90 C 10 52, 18 18, 50 10 Z",
   jarra: "M40 20 h20 l-2 8 c10 10 12 34 2 56 c-4 8 -16 8 -20 0 c-10 -22 -8 -46 2 -56 Z",
   trampa: "M20 50 C 30 26, 70 26, 80 50 C 70 74, 30 74, 20 50 Z",
   drosera: "M48 92 L48 30 M48 40 C 30 34, 24 22, 28 14 M48 52 C 66 46, 74 34, 70 24 M48 64 C 30 60, 22 50, 24 40",
@@ -37,7 +36,10 @@ export default function PlantaArte({ planta, className = "" }) {
         ) : (
           <>
             <path d={d} fill={`url(#${gid})`} stroke={color} strokeWidth="1.5" fillRule="evenodd" opacity="0.92" />
-            {(forma === "hoja" || forma === "hoja-larga" || forma === "corazon") && (
+            {forma === "monstera" && (
+              <path d="M26 34 L 47 40 M77 46 L 53 50 M28 64 L 47 61 M71 72 L 53 67" stroke={color2} strokeWidth="4" strokeLinecap="round" />
+            )}
+            {(forma === "hoja" || forma === "hoja-larga" || forma === "corazon" || forma === "monstera") && (
               <path d="M50 30 L50 88" stroke={color2} strokeWidth="1.6" opacity="0.7" />
             )}
           </>

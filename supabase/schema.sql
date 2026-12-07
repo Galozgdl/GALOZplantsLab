@@ -7,13 +7,15 @@ create extension if not exists "pgcrypto";
 create table if not exists productos (
   id uuid primary key default gen_random_uuid(),
   slug text unique not null,
-  linea text not null check (linea in ('aroides','carnivoras','tillandsias','mas')),
+  planta text not null,
+  etapa text not null check (etapa in ('in-vitro','aclimatada','terminada')),
+  fotos jsonb not null default '[]',
   sub text,
   nombre text not null,
   cientifico text,
   "desc" text,
-  precio numeric(10,2) not null check (precio >= 0),
-  precio_mayoreo numeric(10,2) not null check (precio_mayoreo >= 0),
+  precio numeric(10,2) check (precio >= 0),          -- null = por definir
+  precio_mayoreo numeric(10,2) check (precio_mayoreo >= 0),
   mayoreo_min int not null default 0,
   color text not null default '#5F6447',
   color2 text not null default '#B3B794',
@@ -61,7 +63,7 @@ create table if not exists pedido_items (
   pedido_id uuid references pedidos(id) on delete cascade,
   producto_id uuid references productos(id),
   cantidad int not null check (cantidad > 0),
-  precio_unitario numeric(10,2) not null,
+  precio_unitario numeric(10,2),   -- null = precio por confirmar
   primary key (pedido_id, producto_id)
 );
 
@@ -87,6 +89,7 @@ declare
   v_pedido uuid;
   v_folio text;
   v_subtotal numeric := 0;
+  v_sin_precio int := 0;
   it jsonb;
   pr productos%rowtype;
   qty int;
@@ -113,12 +116,14 @@ begin
     if pr.existencias is not null and qty > pr.existencias then
       raise exception 'Solo hay % disponibles de %', pr.existencias, pr.nombre;
     end if;
-    unit := case when pr.mayoreo_min > 0 and qty >= pr.mayoreo_min then pr.precio_mayoreo else pr.precio end;
+    unit := case when pr.precio is null then null
+                 when pr.mayoreo_min > 0 and qty >= pr.mayoreo_min and pr.precio_mayoreo is not null then pr.precio_mayoreo
+                 else pr.precio end;
     insert into pedido_items values (v_pedido, pr.id, qty, unit);
-    v_subtotal := v_subtotal + unit * qty;
+    if unit is null then v_sin_precio := v_sin_precio + 1; else v_subtotal := v_subtotal + unit * qty; end if;
   end loop;
 
-  if v_subtotal < v_zona.minimo then raise exception 'El pedido mínimo para % es de $%', v_zona.nombre, v_zona.minimo; end if;
+  if v_sin_precio = 0 and v_subtotal < v_zona.minimo then raise exception 'El pedido mínimo para % es de $%', v_zona.nombre, v_zona.minimo; end if;
 
   update pedidos set subtotal = v_subtotal, total = v_subtotal + v_zona.envio where id = v_pedido;
   return json_build_object('folio', v_folio, 'total', v_subtotal + v_zona.envio);

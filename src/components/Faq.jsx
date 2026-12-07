@@ -8,16 +8,20 @@ const PREGUNTAS = [
     a: "Por ahora el pago se acuerda directo con nosotros por WhatsApp: transferencia o efectivo contra entrega. No pedimos datos de tarjeta en el sitio.",
   },
   {
+    q: "¿Qué es una planta in vitro?",
+    a: "Es una planta que nació por cultivo de tejidos dentro de un frasco con medio estéril. Sale sana, sin plagas y con la misma genética que la planta madre, por eso conserva su variegación.",
+  },
+  {
+    q: "¿Qué etapa me conviene?",
+    a: "In vitro si ya sabes aclimatar y quieres el mejor precio. Plántula aclimatada si quieres algo chico pero ya estable en sustrato. Planta terminada si la quieres lista para lucir.",
+  },
+  {
     q: "¿Cómo llegan las plantas?",
-    a: "Viajan en caja, con la maceta protegida y el sustrato húmedo. Cada planta lleva su guía de cuidado. Al llegar, déjala unos días en luz indirecta para que se adapte.",
+    a: "Viajan en caja, protegidas y con la humedad que necesita su etapa. Cada planta lleva su guía de cuidado. Al llegar, déjala unos días en luz indirecta para que se adapte.",
   },
   {
     q: "¿Las plantas raras son difíciles de cuidar?",
     a: "Algunas sí piden más humedad o luz. En cada planta te decimos el nivel de cuidado, y si tienes dudas después de la compra nos puedes escribir.",
-  },
-  {
-    q: "¿Qué agua uso para las carnívoras?",
-    a: "Agua destilada, de lluvia o de ósmosis. El agua de la llave tiene minerales que les queman las raíces.",
   },
   {
     q: "¿Venden para viveros o reventa?",

@@ -97,7 +97,7 @@ export default function Checkout() {
                 <div className="rounded-2xl bg-papel-2 p-4 text-sm">
                   <div className="flex justify-between">
                     <span className="text-musgo">{lineas.reduce((s, l) => s + l.qty, 0)} plantas · {zona?.nombre}</span>
-                    <span className="font-display text-2xl font-bold text-selva">{mxn(t.total)}</span>
+                    <span className="font-display text-2xl font-bold text-selva">{t.porDefinir ? "Por confirmar" : mxn(t.total)}</span>
                   </div>
                   <p className="mt-1 text-xs text-musgo">
                     Al enviarlo se abre WhatsApp con tu pedido ya escrito y su folio. Te respondemos para confirmar disponibilidad, hora de entrega y forma de pago.

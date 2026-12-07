@@ -41,35 +41,35 @@ function Hoja({ h, i, progreso }) {
 const CAPITULOS = [
   {
     id: "lineas-hero",
-    kicker: "01 · Qué cultivamos",
-    titulo: ["Plantas raras,", "bien cuidadas."],
-    cuerpo: "Aroides de hoja de terciopelo, carnívoras y tillandsias. Las propagamos y aclimatamos antes de que lleguen a tu casa.",
+    kicker: "01 · In vitro",
+    titulo: ["Nacen en", "el laboratorio."],
+    cuerpo: "Propagamos aroides raras por cultivo de tejidos, en campana de flujo laminar y medio estéril. Así salen plantas sanas, libres de plagas y fieles a su variegación.",
     fondo: "#E4E6D6",
     items: [
-      ["Aroides · Alocasia, Anthurium, Philodendron", "✓"],
-      ["Carnívoras · Nepenthes, Dionaea, Drosera", "✓"],
-      ["Tillandsias · plantas de aire", "✓"],
+      ["Cultivo de tejidos en medio estéril", "✓"],
+      ["Libres de plagas y enfermedades", "✓"],
+      ["Puedes comprarlas recién salidas del frasco", "✓"],
     ],
-    cta: { label: "Ver catálogo", to: "catalogo" },
+    cta: { label: "Ver plantas in vitro", to: "catalogo" },
   },
   {
     id: "para-quien",
-    kicker: "02 · Para quién",
-    titulo: ["Tu colección", "o tu negocio."],
-    cuerpo: "Para quien colecciona, quien empieza con su primera planta y quien vende. Precio de mayoreo para viveros y tiendas.",
+    kicker: "02 · Aclimatación",
+    titulo: ["Del frasco", "a la maceta."],
+    cuerpo: "Las pasamos a sustrato aireado y las aclimatamos poco a poco a la humedad de afuera. Es la etapa más delicada, y la hacemos nosotros.",
     fondo: "#EFE0D4",
     items: [
-      ["Coleccionistas de plantas raras", "✓"],
-      ["Viveros, florerías y tiendas de decoración", "✓"],
-      ["Regalos y eventos", "✓"],
+      ["Sustrato con perlita y corteza", "✓"],
+      ["Humedad controlada día a día", "✓"],
+      ["Se venden ya enraizadas y estables", "✓"],
     ],
-    cta: { label: "Ver servicios", to: "servicios" },
+    cta: { label: "Ver plántulas aclimatadas", to: "catalogo" },
   },
   {
     id: "donde",
-    kicker: "03 · Cómo y dónde",
-    titulo: ["Hechas en", "Guadalajara."],
-    cuerpo: "Entregamos en la zona metropolitana de Guadalajara con pedido mínimo. Las plantas viajan protegidas y con su guía de cuidado.",
+    kicker: "03 · Planta terminada",
+    titulo: ["Lista para", "tu colección."],
+    cuerpo: "Plantas desarrolladas con varias hojas y su variegación a la vista. Entregamos en la zona metropolitana de Guadalajara con su guía de cuidado.",
     fondo: "#E7E1D0",
     items: [
       ["1 · Armas tu pedido aquí", "→"],
@@ -114,7 +114,7 @@ export default function Historia() {
             transition={{ delay: 0.5 }}
             className="mt-4 max-w-md font-display text-2xl text-selva italic sm:text-3xl"
           >
-            Plantas raras con alma de laboratorio.
+            Plantas raras, del frasco a tu casa.
           </motion.p>
           <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.7 }} className="mt-8 flex flex-wrap justify-center gap-3">
             <Boton onClick={() => ir("catalogo")}>Arma tu pedido</Boton>

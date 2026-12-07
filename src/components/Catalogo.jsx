@@ -2,8 +2,8 @@ import { useMemo, useState } from "react";
 import { motion, AnimatePresence, LayoutGroup } from "motion/react";
 import { useCatalogo } from "../context/Catalogo";
 import { useCarrito } from "../context/Carrito";
-import { LINEAS } from "../data/plantas";
-import { esMayoreo, mxn, precioUnitario } from "../lib/precio";
+import { ETAPAS } from "../data/plantas";
+import { esMayoreo, mxn, precioUnitario, textoPrecio, tienePrecio } from "../lib/precio";
 import { waLink } from "../config";
 import PlantaArte from "./PlantaArte";
 import { Icono, Kicker, Titulo, cx } from "./ui";
@@ -30,6 +30,40 @@ function Cantidad({ qty, onChange, className }) {
   );
 }
 
+function Fotos({ p, className }) {
+  const [i, setI] = useState(0);
+  if (!p.fotos?.length) return <PlantaArte planta={p} className={className} />;
+  return (
+    <div className={cx("relative overflow-hidden bg-papel-2", className)}>
+      <AnimatePresence initial={false} mode="popLayout">
+        <motion.img
+          key={p.fotos[i]}
+          src={p.fotos[i]}
+          alt={`${p.nombre}, foto ${i + 1}`}
+          loading="lazy"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.35 }}
+          className="absolute inset-0 h-full w-full object-cover"
+        />
+      </AnimatePresence>
+      {p.fotos.length > 1 && (
+        <div className="absolute inset-x-0 bottom-3 flex justify-center gap-1.5">
+          {p.fotos.map((f, k) => (
+            <button
+              key={f}
+              onClick={() => setI(k)}
+              aria-label={`Ver foto ${k + 1}`}
+              className={cx("h-1.5 cursor-pointer rounded-full transition-all", k === i ? "w-5 bg-papel" : "w-1.5 bg-papel/60")}
+            />
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
 export function Tarjeta({ p }) {
   const { items, setQty, agregar } = useCarrito();
   const qty = items[p.id] || 0;
@@ -44,12 +78,10 @@ export function Tarjeta({ p }) {
       className="group flex flex-col overflow-hidden rounded-3xl border border-selva/10 bg-white/60 shadow-[0_20px_40px_-30px_rgb(39_55_32/.6)]"
     >
       <div className="relative">
-        <PlantaArte planta={p} className="aspect-[4/3] transition-transform duration-500 group-hover:scale-[1.03]" />
-        {p.etiqueta && (
-          <span className="absolute top-3 left-3 rounded-full bg-papel/90 px-3 py-1 text-[10px] font-semibold tracking-[0.18em] text-terracota uppercase">
-            {p.etiqueta}
-          </span>
-        )}
+        <Fotos p={p} className="aspect-[4/5]" />
+        <span className="absolute top-3 left-3 rounded-full bg-selva/90 px-3 py-1 text-[10px] font-semibold tracking-[0.18em] text-papel uppercase">
+          {ETAPAS.find((e) => e.id === p.etapa)?.corto || p.etapa}
+        </span>
         <AnimatePresence>
           {qty > 0 && (
             <motion.span
@@ -67,26 +99,10 @@ export function Tarjeta({ p }) {
         <h3 className="font-display text-2xl leading-tight font-semibold text-selva">{p.nombre}</h3>
         {p.cientifico && <p className="font-display text-lg text-corteza italic">{p.cientifico}</p>}
         <p className="mt-2 text-sm text-musgo">{p.desc}</p>
-        {(p.luz || p.riego) && (
-          <dl className="mt-3 grid grid-cols-2 gap-2 text-[11px] text-musgo">
-            {p.luz && (
-              <div className="rounded-xl bg-papel-2/70 px-3 py-2">
-                <dt className="font-semibold tracking-[0.14em] text-selva uppercase">Luz</dt>
-                <dd>{p.luz}</dd>
-              </div>
-            )}
-            {p.riego && (
-              <div className="rounded-xl bg-papel-2/70 px-3 py-2">
-                <dt className="font-semibold tracking-[0.14em] text-selva uppercase">Riego</dt>
-                <dd>{p.riego}</dd>
-              </div>
-            )}
-          </dl>
-        )}
         <div className="mt-auto flex items-end justify-between gap-3 pt-5">
           <div>
-            <p className="font-display text-3xl leading-none font-bold text-selva">{mxn(precioUnitario(p, qty || 1))}</p>
-            {p.mayoreo_min > 0 && p.precio_mayoreo < p.precio && (
+            <p className={cx("font-display leading-none font-bold text-selva", tienePrecio(p) ? "text-3xl" : "text-2xl")}>{textoPrecio(precioUnitario(p, qty || 1))}</p>
+            {tienePrecio(p) && p.mayoreo_min > 0 && p.precio_mayoreo < p.precio && (
               <p className={cx("mt-1 text-[11px]", mayoreo ? "font-semibold text-terracota" : "text-musgo")}>
                 {mayoreo ? "🌿 ¡Precio mayoreo!" : `${mxn(p.precio_mayoreo)} desde ${p.mayoreo_min} pzs`}
               </p>
@@ -110,19 +126,22 @@ export function Tarjeta({ p }) {
 
 export default function Catalogo() {
   const { productos } = useCatalogo();
-  const [linea, setLinea] = useState("aroides");
-  const [sub, setSub] = useState("todas");
+  const [etapa, setEtapa] = useState("todas");
   const [q, setQ] = useState("");
-
-  const lineaActual = LINEAS.find((l) => l.id === linea);
   const busca = normal(q.trim());
 
-  const lista = useMemo(() => {
-    if (busca) return productos.filter((p) => normal(`${p.nombre} ${p.cientifico || ""} ${p.desc}`).includes(busca));
-    return productos.filter((p) => p.linea === linea && (sub === "todas" || p.sub === sub));
-  }, [productos, linea, sub, busca]);
+  const tabs = [{ id: "todas", label: "Todas" }, ...ETAPAS.map((e) => ({ id: e.id, label: e.label }))];
+  const etapaActual = ETAPAS.find((e) => e.id === etapa);
 
-  const subs = lineaActual?.subs.filter((s) => productos.some((p) => p.linea === linea && p.sub === s)) || [];
+  const lista = useMemo(
+    () =>
+      productos.filter(
+        (p) =>
+          (etapa === "todas" || p.etapa === etapa) &&
+          (!busca || normal(`${p.nombre} ${p.cientifico || ""}`).includes(busca))
+      ),
+    [productos, etapa, busca]
+  );
 
   return (
     <section id="catalogo" className="relative py-24">
@@ -130,82 +149,61 @@ export default function Catalogo() {
         <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
           <div>
             <Kicker>Catálogo</Kicker>
-            <Titulo text="Elige tus *plantas*" className="mt-4 text-5xl leading-none sm:text-7xl" />
+            <Titulo text="Elige tu planta *y su etapa*" className="mt-4 text-5xl leading-none sm:text-7xl" />
           </div>
           <p className="max-w-sm text-musgo">
-            Precio por pieza, con precio de mayoreo para viveros y tiendas. Arma tu pedido planta por planta y te lo confirmamos por WhatsApp.
+            Cada planta se vende en tres etapas, cada una con su precio. Arma tu pedido y te lo confirmamos por WhatsApp.
           </p>
         </div>
       </div>
 
       <div id="lineas" className="sticky top-16 z-30 mt-10 border-y border-selva/10 bg-papel/85 backdrop-blur-xl">
         <div className="mx-auto flex max-w-6xl flex-col gap-2.5 px-5 py-3 lg:flex-row lg:items-center lg:justify-between">
-          <LayoutGroup id="lineas">
+          <LayoutGroup id="etapas">
             <div className="no-scrollbar flex gap-1 overflow-x-auto rounded-full bg-selva/5 p-1 lg:w-fit">
-              {LINEAS.map((l) => (
+              {tabs.map((t) => (
                 <button
-                  key={l.id}
-                  onClick={() => {
-                    setLinea(l.id);
-                    setSub("todas");
-                    setQ("");
-                  }}
+                  key={t.id}
+                  onClick={() => setEtapa(t.id)}
                   className={cx(
                     "relative flex-1 shrink-0 cursor-pointer rounded-full px-4 py-2 text-sm font-semibold whitespace-nowrap transition-colors",
-                    linea === l.id && !busca ? "text-papel" : "text-selva/70 hover:text-selva"
+                    etapa === t.id ? "text-papel" : "text-selva/70 hover:text-selva"
                   )}
                 >
-                  {linea === l.id && !busca && (
+                  {etapa === t.id && (
                     <motion.span layoutId="pill" className="absolute inset-0 rounded-full bg-selva" transition={{ type: "spring", stiffness: 400, damping: 32 }} />
                   )}
-                  <span className="relative">{l.label}</span>
+                  <span className="relative">{t.label}</span>
                 </button>
               ))}
             </div>
           </LayoutGroup>
-          <div className="flex flex-col-reverse gap-2 sm:flex-row sm:items-center">
-            {subs.length > 0 && !busca && (
-              <div className="no-scrollbar flex gap-1 overflow-x-auto">
-                {["todas", ...subs].map((s) => (
-                  <button
-                    key={s}
-                    onClick={() => setSub(s)}
-                    className={cx(
-                      "shrink-0 cursor-pointer rounded-full border px-3 py-1.5 text-xs font-semibold capitalize transition-colors",
-                      sub === s ? "border-terracota bg-terracota text-papel" : "border-selva/15 text-selva/70 hover:border-selva/40"
-                    )}
-                  >
-                    {s}
-                  </button>
-                ))}
-              </div>
+          <label className="flex min-w-0 items-center gap-2 rounded-full border border-selva/15 bg-white/60 px-4 py-2 lg:w-64">
+            <Icono.buscar className="size-4 shrink-0 text-musgo" />
+            <input
+              value={q}
+              onChange={(e) => setQ(e.target.value)}
+              placeholder="Buscar planta…"
+              className="w-full min-w-0 bg-transparent text-sm outline-none placeholder:text-musgo/70"
+            />
+            {q && (
+              <button onClick={() => setQ("")} aria-label="Borrar búsqueda" className="cursor-pointer text-musgo">
+                <Icono.cerrar className="size-4" />
+              </button>
             )}
-            <label className="flex min-w-0 items-center gap-2 rounded-full border border-selva/15 bg-white/60 px-4 py-2 sm:flex-1 lg:w-60 lg:flex-none">
-              <Icono.buscar className="size-4 shrink-0 text-musgo" />
-              <input
-                value={q}
-                onChange={(e) => setQ(e.target.value)}
-                placeholder="Buscar planta…"
-                className="w-full min-w-0 bg-transparent text-sm outline-none placeholder:text-musgo/70"
-              />
-              {q && (
-                <button onClick={() => setQ("")} aria-label="Borrar búsqueda" className="cursor-pointer text-musgo">
-                  <Icono.cerrar className="size-4" />
-                </button>
-              )}
-            </label>
-          </div>
+          </label>
         </div>
       </div>
 
       <div className="mx-auto mt-10 max-w-6xl px-5">
+        {etapaActual && <p className="mb-6 max-w-2xl text-musgo">{etapaActual.desc}</p>}
         {lista.length === 0 ? (
           <div className="rounded-3xl border border-dashed border-selva/20 p-12 text-center text-musgo">
             No encontramos esa planta.{" "}
             <a className="font-semibold text-terracota underline" href={waLink(`Hola, ¿tienen ${q}?`)} target="_blank" rel="noopener">
               Pregúntanos por WhatsApp
             </a>
-            , a veces llegan plantas de temporada.
+            , el laboratorio tiene más especies en proceso.
           </div>
         ) : (
           <motion.div layout className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">

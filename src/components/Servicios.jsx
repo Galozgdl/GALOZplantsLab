@@ -5,8 +5,8 @@ import { Icono, Kicker, Titulo } from "./ui";
 const SERVICIOS = [
   {
     t: "Mayoreo para viveros y tiendas",
-    d: "Surte tu vivero, florería o tienda de decoración. El precio de mayoreo aplica solo desde el mínimo de cada planta.",
-    precio: "Precio por pieza desde el mínimo",
+    d: "Surte tu vivero o tienda con plántulas in vitro o aclimatadas. Pregunta por precio de volumen.",
+    precio: "Cotiza por WhatsApp",
     wa: "Hola, me interesa comprar plantas de mayoreo para mi negocio.",
     c: "#273720",
     c2: "#5F6447",
@@ -21,7 +21,7 @@ const SERVICIOS = [
   },
   {
     t: "Talleres de propagación",
-    d: "Aprende a reproducir tus plantas en agua, musgo y sustrato. Grupos chicos, con material incluido.",
+    d: "Aprende a aclimatar plantas in vitro y a reproducir tus aroides. Grupos chicos, con material incluido.",
     precio: "Cupo limitado",
     wa: "Hola, quiero información de los talleres de propagación.",
     c: "#5F6447",

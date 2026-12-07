@@ -1,6 +1,9 @@
 import { supabase } from "./supabase";
 import { SITIO, waLink } from "../config";
 import { importe, mxn, precioUnitario, totales } from "./precio";
+import { ETAPAS } from "../data/plantas";
+
+const etapa = (p) => ETAPAS.find((e) => e.id === p.etapa)?.label || p.etapa || "";
 
 const esUuid = (s) => /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(s);
 
@@ -37,12 +40,16 @@ export async function enviarPedido(datos, lineas, zona) {
   const texto = [
     `¡Hola ${SITIO.nombre}! 🌿 Quiero hacer un pedido${folio ? ` (folio *${folio}*)` : ""}:`,
     "",
-    ...lineas.map((l) => `• ${l.qty} × ${l.p.nombre} — ${mxn(precioUnitario(l.p, l.qty))} c/u = *${mxn(importe(l.p, l.qty))}*`),
+    ...lineas.map((l) =>
+      precioUnitario(l.p, l.qty) === null
+        ? `• ${l.qty} × ${l.p.nombre} (${etapa(l.p)}) — precio por confirmar`
+        : `• ${l.qty} × ${l.p.nombre} (${etapa(l.p)}) — ${mxn(precioUnitario(l.p, l.qty))} c/u = *${mxn(importe(l.p, l.qty))}*`
+    ),
     "",
     `Subtotal: ${mxn(t.subtotal)}`,
     t.ahorro > 0 ? `Ahorro por mayoreo: -${mxn(t.ahorro)}` : null,
     `Envío (${zona.nombre}): ${zona.envio ? mxn(zona.envio) : "gratis"}`,
-    `*Total: ${mxn(total)}*`,
+    t.porDefinir ? `*Total: por confirmar* (${t.porDefinir} sin precio publicado)` : `*Total: ${mxn(total)}*`,
     "",
     `👤 ${datos.nombre}`,
     `📞 ${datos.telefono}`,
