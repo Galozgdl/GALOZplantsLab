@@ -1,0 +1,22 @@
+name: Validate
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, dev]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+      - name: Sin menciones retiradas (carnívoras, tillandsias, aroides)
+        run: "! grep -rniE 'carn[ií]vor|tillands|aroide' src dist"

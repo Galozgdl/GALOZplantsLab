@@ -1,4 +1,4 @@
-import { PLANTAS_BASE } from "./plantas";
+import { PLANTAS_BASE } from "./plantas.js";
 
 // Estados del inventario
 export const ESTADOS = [

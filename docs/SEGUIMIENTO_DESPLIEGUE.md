@@ -1,0 +1,35 @@
+# GALOZ Plants Lab — seguimiento del despliegue
+
+Entradas de la más reciente a la más antigua. Cada entrada: fecha, alcance, archivos, pruebas reales, commit/estado de Git, estado de producción y siguiente paso.
+
+## Estructura maestra y continuidad · 6 de diciembre de 2026
+
+Se agregó la estructura usada en los demás desarrollos del propietario (referencia: ILYTM): `SYSTEM_PROMPT.md`, `AGENTS.md`, `docs/` (ALCANCE, PENDIENTES, SEGUIMIENTO_DESPLIEGUE, ARQUITECTURA, IDENTIDAD_VISUAL, PROMPT_CONTINUIDAD, PROMPT_SUPABASE, evidencias), `.github/workflows/ci.yml`, `tests/catalogo.test.mjs`, `scripts/` (conversión de fotos y mapa), `.env.example`. Ramas: se crea `dev` como rama de trabajo; `main` queda como producción; se retira `web` (idéntica a `main`). Pruebas: `npm test` 6/6 y `npm run build` correctos. Sin cambios de comportamiento del sitio. Siguiente paso: Supabase del propietario.
+
+## Inventario con login de Google · 6 de diciembre de 2026
+
+`f3dfd2c` en `main`. Panel `/admin` (`src/admin/Admin.jsx`), `src/data/inventario.js`, insignia en catálogo, `supabase/inventario.sql`. Pruebas: SQL corrido dos veces en Postgres 16 local con `auth.jwt()` simulado: 24 filas en proceso/in vitro; correo no autorizado no cambia filas; administrador sí (y se actualiza `actualizado`); `anon` solo lee y no puede insertar. `/admin` sin llaves muestra el aviso (captura en `docs/evidencias/admin-sin-supabase.png`). **Login de Google no probado**: falta el proyecto de Supabase del propietario. También: la planta flotante se oculta antes del catálogo.
+
+## Precios → "Cotizar" · 6 de diciembre de 2026
+
+`f13c79f` en `main`. Tarjetas, carrito ("Mi cotización"), formulario y mensaje ("Quiero cotizar", "a cotizar"). Prueba: flujo completo en navegador con datos ficticios; mensaje generado correcto al 523310395341.
+
+## Logo, galería, WhatsApp, redes y pagos · 6 de diciembre de 2026
+
+`c6b3580` en `main`. Logo oficial restaurado en portada; galería de 67 fotos; WhatsApp 33 1039 5341; Instagram y Facebook; forma de pago Clip/Mercado Pago; todos los campos obligatorios; folio local. Prueba: formulario vacío marca 8 errores; lleno abre WhatsApp con el mensaje (ejemplo en el hilo del propietario).
+
+## Textos sin carnívoras, tillandsias ni aroides; 4 especies · 6 de diciembre de 2026
+
+`d2339c1`, `fecccf3` en `main`. Sección "Qué cultivamos" con Philodendron, Monstera, Alocasia y Anthurium. Verificado con grep sobre `src`, `brand` y `dist`.
+
+## Paso a producción (`main`) · 6 de diciembre de 2026
+
+A petición del propietario ("manda a producción… no crees versiones") se hizo fast-forward de `web` a `main`. Desde entonces `main` es producción y se genera `galoz-web-cpanel.zip` en cada publicación. La subida a GoDaddy la hace el propietario.
+
+## Catálogo completo y plantas ilustradas · 6 de diciembre de 2026
+
+`a9aa8e9`, `773553d`. 24 plantas con fotos asignadas por el propietario (mapa en `scripts/mapa-fotos.json`; las etapas las dedujo Claude de cada foto). Ilustraciones procedurales por especie y etapa; Monstera White Monster como planta principal animada.
+
+## Sitio inicial e identidad · 6 de diciembre de 2026
+
+`f99c85c`, `25d784a` (identidad en `brand/`), `7285fb0`, `aa40365`, `f248021` (sitio con estructura de garhel.softcorp-mx.com, `.htaccess` para cPanel, catálogo por etapas).

@@ -1,53 +1,81 @@
-<p align="center">
-  <img src="brand/logo/galoz-logo-oficial.png" alt="GALOZ Plants Lab" width="640">
-</p>
-
 # GALOZ Plants Lab
 
-Repositorio del proyecto GALOZ Plants Lab, laboratorio de plantas raras: Philodendron, Monstera, Alocasia y Anthurium, propagadas in vitro.
+Sitio web de GALOZ Plants Lab, laboratorio de cultivo in vitro en Guadalajara. Vende Philodendron, Monstera, Alocasia y Anthurium en tres etapas: **in vitro**, **plántula aclimatada** y **planta terminada**. Los clientes arman una **cotización** y la envían por WhatsApp; el pago es electrónico con Clip o Mercado Pago.
 
-## Página web
+> **Para agentes de IA:** lee primero [`SYSTEM_PROMPT.md`](SYSTEM_PROMPT.md) y [`AGENTS.md`](AGENTS.md). El estado vigente está en [`docs/SEGUIMIENTO_DESPLIEGUE.md`](docs/SEGUIMIENTO_DESPLIEGUE.md).
 
-Sitio de una sola página con la misma estructura que GARHEL: historia de portada, catálogo con pedido, servicios, mapa de zonas de entrega, cómo pedir y preguntas frecuentes. El pedido se guarda en Supabase (si está configurado) y se envía por WhatsApp con folio.
+## Documentación
 
-Por ahora cada planta se muestra con **bloques de color** en lugar de fotos.
+| Documento | Para qué |
+|---|---|
+| [`SYSTEM_PROMPT.md`](SYSTEM_PROMPT.md) | Reglas de ramas y publicación (obligatorio) |
+| [`AGENTS.md`](AGENTS.md) | Reglas de trabajo compartido |
+| [`docs/ALCANCE.md`](docs/ALCANCE.md) | Qué hace el sitio hoy, función por función |
+| [`docs/PENDIENTES.md`](docs/PENDIENTES.md) | Tareas abiertas y decisiones del propietario |
+| [`docs/SEGUIMIENTO_DESPLIEGUE.md`](docs/SEGUIMIENTO_DESPLIEGUE.md) | Bitácora de cambios y publicaciones |
+| [`docs/ARQUITECTURA.md`](docs/ARQUITECTURA.md) | Mapa del código y cómo extenderlo |
+| [`docs/IDENTIDAD_VISUAL.md`](docs/IDENTIDAD_VISUAL.md) | Logo oficial, colores, tipografía, ilustraciones |
+| [`docs/PROMPT_CONTINUIDAD.md`](docs/PROMPT_CONTINUIDAD.md) | Prompt listo para que otra IA continúe |
+| [`brand/`](brand/) | Identidad gráfica completa (logo, tokens, guía) |
 
-```bash
-npm install
-cp .env.example .env   # pon el número de WhatsApp y, si quieres, Supabase
-npm run dev            # http://localhost:5173
-npm run build          # genera dist/ para Netlify
+## Estructura
+
+```
+├── SYSTEM_PROMPT.md, AGENTS.md   reglas para agentes
+├── docs/                         documentación y evidencias (capturas)
+├── brand/                        identidad gráfica: logo oficial, adaptaciones, tokens
+├── public/                       archivos estáticos (.htaccess, logo, fotos en img/plantas)
+├── src/
+│   ├── main.jsx                  entrada; /admin carga el panel de inventario
+│   ├── App.jsx                   página pública (orden de secciones)
+│   ├── components/               secciones e Ilustracion.jsx (plantas dibujadas en código)
+│   ├── admin/Admin.jsx           panel de inventario con login de Google
+│   ├── context/                  catálogo/inventario y carrito
+│   ├── data/                     plantas, inventario inicial, zonas
+│   ├── lib/                      precios, pedido por WhatsApp, Supabase
+│   └── config.js                 WhatsApp, redes, formas de pago
+├── supabase/                     schema.sql (catálogo/pedidos) e inventario.sql (inventario + admins)
+├── scripts/                      conversión de fotos y mapa foto → planta → etapa
+├── tests/                        pruebas (node --test)
+└── .github/workflows/ci.yml      validación en cada push a dev/main
 ```
 
-| Carpeta | Qué hay |
-|---|---|
-| `src/components/` | Secciones de la página |
-| `src/data/plantas.js` | Catálogo local (precios de ejemplo) |
-| `src/data/zonas.js` | Zonas de entrega (polígonos y costos de ejemplo) |
-| `src/config.js` | Nombre, ciudad, horario, teléfonos |
-| `supabase/schema.sql` | Tablas `productos`, `zonas`, `pedidos` y la función `crear_pedido` |
+## Requisitos
 
-Pendiente antes de publicar: número de WhatsApp, precios y existencias reales, zonas y costos de envío reales, teléfonos y redes.
+Node 22+ y npm. Para inventario: un proyecto de Supabase (plan gratuito) con login de Google.
 
-## Contenido
+## Desarrollo
 
-- [`brand/`](brand/): identidad gráfica (logo en todas sus versiones, paleta, tipografía y reglas de uso).
-  - [Guía de marca](brand/README.md)
-  - [Guía visual](brand/guia-de-marca.html)
-  - [Tokens de color y tipografía](brand/tokens/)
+```bash
+npm ci
+cp .env.example .env      # opcional: llaves públicas de Supabase
+npm run dev               # http://localhost:5173  (panel: /admin)
+npm test                  # pruebas
+npm run build             # compila a dist/
+npm run preview           # revisa la versión compilada
+```
 
-## Paleta rápida
+Sin `.env` el sitio funciona con los datos locales de `src/data` (inventario inicial: todo "en proceso", in vitro). `/admin` muestra "Falta conectar la base de datos".
 
-| Verde selva | Terracota | Papel herbario |
-|---|---|---|
-| `#273720` | `#8B3A1F` | `#F3EEE7` |
+## Publicar en GoDaddy (cPanel)
+
+1. Desde `main` actualizado: `npm ci && npm test && npm run build`.
+2. Comprime **el contenido** de `dist/` (incluye `.htaccess`): `cd dist && zip -r ../galoz-web-cpanel.zip . .htaccess`.
+3. En cPanel > Administrador de archivos > `public_html`: respalda lo actual, sube el zip, extráelo y reemplaza.
+4. Verifica: la portada carga con HTTPS, `/admin` abre (el `.htaccess` redirige las rutas a `index.html`) y un pedido de prueba abre WhatsApp.
+
+Las llaves de Supabase se incrustan al compilar: si cambian, hay que recompilar y volver a subir el zip.
 
 ## Inventario (panel /admin con login de Google)
 
-1. En Supabase > SQL Editor corre `supabase/inventario.sql` (antes cambia `admin1@gmail.com` por los correos de los administradores).
+1. En Supabase > SQL Editor corre `supabase/inventario.sql` (antes cambia `admin1@gmail.com` por los correos de los administradores). Es repetible y no borra datos.
 2. En Supabase > Authentication > Providers activa **Google** con el Client ID y Client Secret de Google Cloud.
 3. En Google Cloud, en el cliente OAuth, agrega como URI de redirección autorizado `https://<tu-proyecto>.supabase.co/auth/v1/callback`.
 4. En Supabase > Authentication > URL Configuration pon la URL del sitio y agrega `https://<tu-dominio>/admin` en Redirect URLs.
 5. Compila con `VITE_SUPABASE_URL` y `VITE_SUPABASE_ANON_KEY` en `.env` y sube el zip.
 
-Sin Supabase, el catálogo muestra el inventario inicial: todas las plantas en proceso, in vitro.
+Seguridad: lectura pública del inventario; insertar, editar y borrar solo para correos en la tabla `admins` (RLS + función `es_admin()`).
+
+## Contacto del negocio
+
+WhatsApp de pedidos 33 1039 5341 · Instagram y Facebook @GalozPlantsLab (ver `src/config.js`).
