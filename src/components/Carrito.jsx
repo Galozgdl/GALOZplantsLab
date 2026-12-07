@@ -23,7 +23,7 @@ export function BotonFlotante() {
           <span className="flex items-center gap-2 text-sm font-semibold whitespace-nowrap">
             <Icono.bolsa className="size-4 text-terracota-claro" /> {piezas} {piezas === 1 ? "planta" : "plantas"}
           </span>
-          <span className="rounded-full bg-terracota-claro px-4 py-2 font-display text-xl font-bold whitespace-nowrap text-selva">{t.porDefinir ? "Ver pedido" : mxn(t.total)}</span>
+          <span className="rounded-full bg-terracota-claro px-4 py-2 font-display text-xl font-bold whitespace-nowrap text-selva">{t.porDefinir ? "Cotizar" : mxn(t.total)}</span>
         </motion.button>
       )}
     </AnimatePresence>
@@ -57,10 +57,10 @@ export default function Carrito() {
             transition={{ type: "spring", stiffness: 320, damping: 34 }}
             className="fixed inset-y-0 right-0 z-[80] flex w-full max-w-md flex-col bg-papel shadow-2xl"
             role="dialog"
-            aria-label="Mi pedido"
+            aria-label="Mi cotización"
           >
             <div className="flex items-center justify-between border-b border-selva/10 px-6 py-5">
-              <h2 className="font-display text-3xl font-semibold text-selva">Mi pedido</h2>
+              <h2 className="font-display text-3xl font-semibold text-selva">Mi cotización</h2>
               <button onClick={() => setAbierto(false)} className="grid size-10 cursor-pointer place-items-center rounded-full hover:bg-selva/5" aria-label="Cerrar">
                 <Icono.cerrar className="size-5" />
               </button>
@@ -138,16 +138,16 @@ export default function Carrito() {
                     )}
                     <div className="flex justify-between">
                       <dt className="text-musgo">Envío</dt>
-                      <dd>{zona ? (zona.envio ? mxn(zona.envio) : "Gratis") : "—"}</dd>
+                      <dd>{t.porDefinir ? "A cotizar" : zona ? (zona.envio ? mxn(zona.envio) : "Gratis") : "—"}</dd>
                     </div>
                     <div className="flex justify-between pt-2 font-display text-2xl font-bold text-selva">
                       <dt>Total</dt>
-                      <dd>{t.porDefinir ? "Por confirmar" : mxn(t.total)}</dd>
+                      <dd>{t.porDefinir ? "A cotizar" : mxn(t.total)}</dd>
                     </div>
                   </dl>
                   {t.porDefinir > 0 && (
                     <p className="mt-2 rounded-xl bg-salvia/30 px-3 py-2 text-xs text-selva">
-                      Algunas plantas aún no tienen precio publicado. Te confirmamos el total por WhatsApp.
+                      Te mandamos la cotización con precios, envío y disponibilidad por WhatsApp.
                     </p>
                   )}
                   {zona && t.faltaMinimo > 0 && (

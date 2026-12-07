@@ -95,7 +95,7 @@ export default function Checkout() {
             aria-label="Enviar pedido"
           >
             <div className="flex items-start justify-between gap-4">
-              <h2 className="font-display text-4xl font-semibold text-selva">{estado.listo ? "¡Pedido enviado!" : "Tus datos"}</h2>
+              <h2 className="font-display text-4xl font-semibold text-selva">{estado.listo ? "¡Solicitud enviada!" : "Tus datos"}</h2>
               <button onClick={cerrar} className="grid size-10 shrink-0 cursor-pointer place-items-center rounded-full hover:bg-selva/5" aria-label="Cerrar">
                 <Icono.cerrar className="size-5" />
               </button>
@@ -118,7 +118,7 @@ export default function Checkout() {
                     </Boton>
                   )}
                 </div>
-                <p className="mt-4 text-xs text-musgo">Pago con {estado.listo.pago?.label}. Te mandamos el link de pago por WhatsApp al confirmar tu pedido.</p>
+                <p className="mt-4 text-xs text-musgo">Pago con {estado.listo.pago?.label}. Te mandamos el link de pago por WhatsApp cuando apruebes la cotización.</p>
               </div>
             ) : (
               <form onSubmit={enviar} noValidate className="mt-6 space-y-4">
@@ -158,16 +158,16 @@ export default function Checkout() {
                 <div className="rounded-2xl bg-papel-2 p-4 text-sm">
                   <div className="flex justify-between">
                     <span className="text-musgo">{lineas.reduce((s, l) => s + l.qty, 0)} plantas · {zona?.nombre}</span>
-                    <span className="font-display text-2xl font-bold text-selva">{t.porDefinir ? "Por confirmar" : mxn(t.total)}</span>
+                    <span className="font-display text-2xl font-bold text-selva">{t.porDefinir ? "A cotizar" : mxn(t.total)}</span>
                   </div>
                   <p className="mt-1 text-xs text-musgo">
-                    Al enviarlo se abre WhatsApp con tu pedido ya escrito. Te confirmamos disponibilidad y total, y te mandamos el link de pago de la opción que elegiste.
+                    Al enviarlo se abre WhatsApp con tu pedido ya escrito. Te mandamos la cotización y, cuando la apruebes, el link de pago de la opción que elegiste.
                   </p>
                 </div>
 
                 {estado.error && <p className="rounded-xl bg-terracota/10 px-3 py-2 text-sm text-terracota">{estado.error}</p>}
                 <Boton type="submit" className="w-full" disabled={estado.enviando}>
-                  <Icono.whatsapp className="size-4" /> {estado.enviando ? "Enviando…" : "Enviar por WhatsApp"}
+                  <Icono.whatsapp className="size-4" /> {estado.enviando ? "Enviando…" : "Pedir cotización por WhatsApp"}
                 </Boton>
               </form>
             )}

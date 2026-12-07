@@ -171,7 +171,7 @@ export default function Catalogo() {
             <Titulo text="Elige tu planta *y su etapa*" className="mt-4 text-5xl leading-none sm:text-7xl" />
           </div>
           <p className="max-w-sm text-musgo">
-            Cada planta se vende en tres etapas, cada una con su precio. Arma tu pedido y te lo confirmamos por WhatsApp.
+            Cada planta se vende en tres etapas. Elige las que te interesan y te mandamos la cotización por WhatsApp.
           </p>
         </div>
       </div>

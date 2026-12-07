@@ -68,7 +68,7 @@ export default function Header() {
             className="relative flex cursor-pointer items-center gap-2 rounded-full bg-selva px-4 py-2.5 text-sm font-semibold text-papel"
           >
             <Icono.bolsa className="size-4" />
-            <span className="hidden sm:inline">Mi pedido</span>
+            <span className="hidden sm:inline">Mi cotización</span>
             {piezas > 0 && (
               <span className="grid min-w-5 place-items-center rounded-full bg-terracota-claro px-1.5 text-xs font-bold text-selva">{piezas}</span>
             )}

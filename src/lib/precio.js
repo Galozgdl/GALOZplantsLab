@@ -7,7 +7,7 @@ export const esMayoreo = (p, qty) =>
   tienePrecio(p) && p.mayoreo_min > 0 && qty >= p.mayoreo_min && p.precio_mayoreo != null && Number(p.precio_mayoreo) < Number(p.precio);
 export const precioUnitario = (p, qty) => (!tienePrecio(p) ? null : esMayoreo(p, qty) ? Number(p.precio_mayoreo) : Number(p.precio));
 export const importe = (p, qty) => (tienePrecio(p) ? precioUnitario(p, qty) * qty : null);
-export const textoPrecio = (n) => (n === null ? "Por definir" : mxn(n));
+export const textoPrecio = (n) => (n === null ? "Cotizar" : mxn(n));
 
 export function totales(lineas, zona) {
   const conPrecio = lineas.filter((l) => tienePrecio(l.p));

@@ -3,9 +3,9 @@ import { motion, useScroll, useSpring } from "motion/react";
 import { Kicker, Titulo } from "./ui";
 
 const PASOS = [
-  { n: "1", t: "Arma tu pedido", d: "Elige plantas y cantidades. Precio de mayoreo por pieza desde el mínimo de cada planta.", c: "#B3B794" },
+  { n: "1", t: "Arma tu cotización", d: "Elige plantas, etapa y cantidades. Por volumen te damos precio especial.", c: "#B3B794" },
   { n: "2", t: "Revisa tu zona", d: "Revisa en el mapa si llegamos a tu colonia, el costo de envío y los días de entrega.", c: "#D9A07F" },
-  { n: "3", t: "Envíalo por WhatsApp", d: "Deja tu teléfono y correo. Tu pedido llega con folio a nuestro WhatsApp y te confirmamos.", c: "#5F6447" },
+  { n: "3", t: "Recibe tu cotización", d: "Tu solicitud llega con folio a nuestro WhatsApp. Te mandamos precios y, al aprobarla, el link de pago.", c: "#5F6447" },
 ];
 
 export default function ComoPedir() {

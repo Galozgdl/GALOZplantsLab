@@ -57,7 +57,7 @@ const CAPITULOS = [
     cuerpo: "Plantas desarrolladas con varias hojas y su variegación a la vista. Entregamos en la zona metropolitana de Guadalajara con su guía de cuidado.",
     lado: "der",
     fondo: "#E7E1D0",
-    items: ["1 · Armas tu pedido aquí", "2 · Revisas tu zona de entrega", "3 · Te confirmamos por WhatsApp"],
+    items: ["1 · Eliges tus plantas aquí", "2 · Revisas tu zona de entrega", "3 · Te cotizamos por WhatsApp"],
     cta: { label: "Ver zonas de entrega", to: "zonas" },
     badges: [
       ["GDL", "zona metropolitana"],
@@ -328,7 +328,7 @@ export default function Historia() {
             transition={{ delay: 1.1 }}
             className="mt-6 flex flex-wrap justify-center gap-3 md:justify-start"
           >
-            <Boton onClick={() => ir("catalogo")}>Arma tu pedido</Boton>
+            <Boton onClick={() => ir("catalogo")}>Cotiza tus plantas</Boton>
             <Boton variante="borde" className="bg-papel/60" onClick={() => ir("zonas")}>
               Zonas de entrega
             </Boton>
@@ -343,7 +343,7 @@ export default function Historia() {
       <section id="cierre" className="relative flex h-[70svh] flex-col items-center justify-start px-5 pt-[8vh] text-center">
         <Kicker>Tu turno</Kicker>
         <h2 className="relative z-40 mt-4 font-display text-6xl leading-[0.9] font-semibold text-selva sm:text-8xl">
-          Arma tu <em className="text-terracota">pedido.</em>
+          Pide tu <em className="text-terracota">cotización.</em>
         </h2>
         <Boton className="relative z-40 mt-8" onClick={() => ir("catalogo")}>
           Ver catálogo

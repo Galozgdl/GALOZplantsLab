@@ -45,18 +45,18 @@ export async function enviarPedido(datos, lineas, zona) {
     : null;
 
   const texto = [
-    `¡Hola ${SITIO.nombre}! 🌿 Quiero hacer un pedido${folio ? ` (folio *${folio}*)` : ""}:`,
+    `¡Hola ${SITIO.nombre}! 🌿 Quiero ${t.porDefinir ? "cotizar" : "hacer un pedido"}${folio ? ` (folio *${folio}*)` : ""}:`,
     "",
     ...lineas.map((l) =>
       precioUnitario(l.p, l.qty) === null
-        ? `• ${l.qty} × ${l.p.nombre} (${etapa(l.p)}) — precio por confirmar`
+        ? `• ${l.qty} × ${l.p.nombre} (${etapa(l.p)}) — a cotizar`
         : `• ${l.qty} × ${l.p.nombre} (${etapa(l.p)}) — ${mxn(precioUnitario(l.p, l.qty))} c/u = *${mxn(importe(l.p, l.qty))}*`
     ),
     "",
     t.porDefinir ? null : `Subtotal: ${mxn(t.subtotal)}`,
     t.ahorro > 0 ? `Ahorro por mayoreo: -${mxn(t.ahorro)}` : null,
-    `Envío (${zona.nombre}): ${t.porDefinir ? "por confirmar" : zona.envio ? mxn(zona.envio) : "gratis"}`,
-    t.porDefinir ? "*Total: por confirmar*" : `*Total: ${mxn(total)}*`,
+    `Envío (${zona.nombre}): ${t.porDefinir ? "a cotizar" : zona.envio ? mxn(zona.envio) : "gratis"}`,
+    t.porDefinir ? "*Total: a cotizar*" : `*Total: ${mxn(total)}*`,
     "",
     `👤 ${datos.nombre}`,
     `📞 ${datos.telefono}`,
