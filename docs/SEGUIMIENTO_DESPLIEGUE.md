@@ -4,7 +4,7 @@ Entradas de la más reciente a la más antigua. Cada entrada: fecha, alcance, ar
 
 ## Estructura maestra y continuidad · 6 de diciembre de 2026
 
-Se agregó la estructura usada en los demás desarrollos del propietario (referencia: ILYTM): `SYSTEM_PROMPT.md`, `AGENTS.md`, `docs/` (ALCANCE, PENDIENTES, SEGUIMIENTO_DESPLIEGUE, ARQUITECTURA, IDENTIDAD_VISUAL, PROMPT_CONTINUIDAD, PROMPT_SUPABASE, evidencias), `.github/workflows/ci.yml`, `tests/catalogo.test.mjs`, `scripts/` (conversión de fotos y mapa), `.env.example`. Ramas: se crea `dev` como rama de trabajo; `main` queda como producción; se retira `web` (idéntica a `main`). Pruebas: `npm test` 6/6 y `npm run build` correctos. Sin cambios de comportamiento del sitio. Siguiente paso: Supabase del propietario.
+Se agregó la estructura usada en los demás desarrollos del propietario (referencia: ILYTM): `SYSTEM_PROMPT.md`, `AGENTS.md`, `docs/` (ALCANCE, PENDIENTES, SEGUIMIENTO_DESPLIEGUE, ARQUITECTURA, IDENTIDAD_VISUAL, PROMPT_CONTINUIDAD, PROMPT_SUPABASE, evidencias), `.github/workflows/ci.yml`, `tests/catalogo.test.mjs`, `scripts/` (conversión de fotos y mapa), `.env.example`. Ramas: se crea `dev` como rama de trabajo; `main` queda como producción; `web` queda como histórica, ya integrada en `main`, sin uso. Pruebas: `npm test` 6/6 y `npm run build` correctos. Sin cambios de comportamiento del sitio. Siguiente paso: Supabase del propietario.
 
 ## Inventario con login de Google · 6 de diciembre de 2026
 

@@ -8,7 +8,7 @@
 
 - **`dev`** es la única rama activa de trabajo, integración y validación.
 - **`main`** es **producción**: es exactamente lo que está publicado en el hosting de GoDaddy (cPanel). Solo se actualiza con un merge de `dev` → `main` **pedido o aprobado por el propietario** en la conversación.
-- No crees otras ramas ni "versiones" salvo que sea imprescindible; si ocurre, justifícalo y bórrala al integrarla. (La rama histórica `web` se retiró el 6 de diciembre de 2026: su contenido es idéntico a `main`.)
+- No crees otras ramas ni "versiones" salvo que sea imprescindible; si ocurre, justifícalo y bórrala al integrarla. (La rama histórica `web` ya está integrada en `main`; no se usa y el propietario puede borrarla.)
 
 ## 2. Flujo paso a paso
 
