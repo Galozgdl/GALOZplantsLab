@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useState } from "react";
-import { supabase } from "../lib/supabase";
+import { supabase, supabaseInventario } from "../lib/supabase";
+import { camposPublicos } from "../lib/inventario-seguro.js";
 import { PLANTAS, PLANTAS_BASE } from "../data/plantas";
 import { ZONAS } from "../data/zonas";
 import { INVENTARIO_INICIAL } from "../data/inventario";
@@ -17,18 +18,18 @@ const conIlustracion = (d) => {
 
 export function CatalogoProvider({ children }) {
   const [estado, setEstado] = useState({ productos: PLANTAS, zonas: ZONAS, fuente: "local" });
-  const [inventario, setInventario] = useState(INVENTARIO_INICIAL);
+  const [inventario, setInventario] = useState(supabaseInventario ? [] : INVENTARIO_INICIAL);
 
   // Inventario que capturan los administradores (tabla "inventario")
   useEffect(() => {
-    if (!supabase) return;
+    if (!supabaseInventario) return;
     let vivo = true;
-    supabase
+    supabaseInventario
       .from("inventario")
-      .select("*")
+      .select(camposPublicos)
       .then(({ data, error }) => {
         if (!vivo) return;
-        if (error) return console.info("[inventario] usando inventario local", error.message);
+        if (error) return console.warn("[inventario] temporalmente no disponible");
         setInventario(data || []);
       });
     return () => {

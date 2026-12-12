@@ -2,6 +2,12 @@
 
 Entradas de la más reciente a la más antigua. Cada entrada: fecha, alcance, archivos, pruebas reales, commit/estado de Git, estado de producción y siguiente paso.
 
+## Respaldo en Git del inventario conectado · 11 de diciembre de 2026
+
+Se conciliaron en `dev` los fuentes del inventario incorporado en el paquete del 7 de diciembre, sin reemplazar los cambios de catálogo existentes. Se creó un cliente dedicado al inventario; las lecturas usan columnas explícitas, el panel usa permisos de administrador y redirección compatible con subcarpetas, y las ediciones no incluyen datos de identidad del operador. La integración no activa pedidos ni cambia su flujo. La migración genérica de permisos y las pruebas sintéticas quedan versionadas; no se guardaron archivos de entorno, credenciales, datos ni ZIP.
+
+Verificación previa del paquete: compilación Vite correcta, catálogo publicado con inventario y ruta `/admin` visible. En este respaldo, 2/2 pruebas enfocadas de inventario pasaron en la fuente conservada; ejecutar CI del commit de `dev` antes de integrarlo. El inicio de sesión mediante Google no se dio por probado. No se volvió a desplegar ni se cambiaron `main`, el proveedor de autenticación o los datos del sitio en esta tarea.
+
 ## "Plantas raras" → "plantas exóticas" · 6 de diciembre de 2026
 
 Pedido del propietario: el laboratorio se describe como de **plantas exóticas**. Cambiado en portada, capítulo "Qué cultivamos", lema del pie, preguntas frecuentes, meta descripción (`index.html`) y guía de marca. Pruebas: `npm test` 6/6, build correcto, `dist` sin "plantas raras". Publicado en `dev` y `main`; zip regenerado.

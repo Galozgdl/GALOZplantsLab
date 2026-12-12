@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
-import { supabase } from "../lib/supabase";
+import { supabaseInventario as supabase } from "../lib/supabase";
+import { camposAdmin, cambiosInventario } from "../lib/inventario-seguro.js";
 import { ETAPAS, PLANTAS_BASE } from "../data/plantas";
 import { ESTADOS } from "../data/inventario";
 import { Boton } from "../components/ui";
@@ -14,14 +15,14 @@ function Marco({ children }) {
     <div className="min-h-svh bg-papel text-tinta">
       <header className="border-b border-selva/10 bg-papel/90">
         <div className="mx-auto flex max-w-5xl items-center justify-between gap-4 px-5 py-4">
-          <a href="/" className="flex items-center gap-3">
-            <img src="/brand/galoz-monograma.svg" alt="" className="size-10" />
+          <a href={import.meta.env.BASE_URL} className="flex items-center gap-3">
+            <img src={`${import.meta.env.BASE_URL}brand/galoz-monograma.svg`} alt="" className="size-10" />
             <span>
               <span className="block font-display text-xl leading-none font-semibold text-selva">GALOZ</span>
               <span className="text-[10px] font-semibold tracking-[0.3em] text-terracota uppercase">Inventario</span>
             </span>
           </a>
-          <a href="/" className="text-sm text-musgo underline">
+          <a href={import.meta.env.BASE_URL} className="text-sm text-musgo underline">
             Ver sitio
           </a>
         </div>
@@ -43,6 +44,7 @@ function Aviso({ titulo, children }) {
 export default function Admin() {
   const [sesion, setSesion] = useState(undefined);
   const [permiso, setPermiso] = useState(null);
+  const [errorLogin, setErrorLogin] = useState("");
 
   useEffect(() => {
     if (!supabase) return;
@@ -53,21 +55,37 @@ export default function Admin() {
 
   useEffect(() => {
     if (!sesion) return setPermiso(null);
-    supabase.rpc("es_admin").then(({ data, error }) => setPermiso(error ? false : !!data));
+    let vivo = true;
+    setPermiso(null);
+    supabase.rpc("es_admin").then(({ data, error }) => {
+      if (vivo) setPermiso(!error && !!data);
+    });
+    return () => { vivo = false; };
   }, [sesion]);
 
   if (!supabase)
     return (
       <Marco>
         <Aviso titulo="Falta conectar la base de datos">
-          El panel de inventario necesita Supabase. Agrega VITE_SUPABASE_URL y VITE_SUPABASE_ANON_KEY y vuelve a compilar el sitio.
+          El panel de inventario necesita Supabase. Agrega VITE_GALOZ_INVENTARIO_URL y VITE_GALOZ_INVENTARIO_PUBLIC_KEY y vuelve a compilar el sitio.
         </Aviso>
       </Marco>
     );
 
   if (sesion === undefined) return <Marco />;
 
-  const entrar = () => supabase.auth.signInWithOAuth({ provider: "google", options: { redirectTo: `${window.location.origin}/admin` } });
+  const entrar = async () => {
+    setErrorLogin("");
+    const { error } = await supabase.auth.signInWithOAuth({
+      provider: "google",
+      options: { redirectTo: new URL(`${import.meta.env.BASE_URL}admin`, window.location.origin).href, skipBrowserRedirect: true },
+    }).then((resultado) => {
+      // Sólo seguimos el destino OAuth obtenido directamente de Supabase.
+      if (!resultado.error && resultado.data?.url) window.location.assign(resultado.data.url);
+      return resultado;
+    });
+    if (error) setErrorLogin("No se pudo iniciar sesión. Prueba más tarde.");
+  };
   const salir = () => supabase.auth.signOut();
 
   if (!sesion)
@@ -78,6 +96,7 @@ export default function Admin() {
           <Boton variante="selva" className="mt-6" onClick={entrar}>
             Entrar con Google
           </Boton>
+          {errorLogin && <p role="alert" className="mt-3 text-sm">{errorLogin}</p>}
         </Aviso>
       </Marco>
     );
@@ -114,7 +133,7 @@ function Inventario({ correo, salir }) {
   const cargar = () =>
     supabase
       .from("inventario")
-      .select("*")
+      .select(camposAdmin)
       .order("nombre")
       .then(({ data, error }) => (error ? setMsg(error.message) : setFilas(data)));
 
@@ -130,7 +149,7 @@ function Inventario({ correo, salir }) {
   const guardar = async (f) => {
     const { error } = await supabase
       .from("inventario")
-      .update({ etapa: f.etapa, estado: f.estado, cantidad: Math.max(0, Number(f.cantidad) || 0), actualizado_por: correo })
+      .update(cambiosInventario(f))
       .eq("id", f.id);
     avisar(error ? error.message : `Guardado: ${f.nombre}`);
     cargar();
@@ -140,16 +159,9 @@ function Inventario({ correo, salir }) {
     e.preventDefault();
     const { error } = await supabase
       .from("inventario")
-      .insert({ ...nueva, nombre: nombreDe(nueva.planta), cantidad: Math.max(0, Number(nueva.cantidad) || 0), actualizado_por: correo });
+      .insert({ planta: nueva.planta, nombre: nombreDe(nueva.planta), ...cambiosInventario(nueva) });
     avisar(error ? error.message : "Planta agregada");
     if (!error) setNueva(NUEVA);
-    cargar();
-  };
-
-  const borrar = async (f) => {
-    if (!window.confirm(`¿Quitar ${f.nombre} (${ETAPAS.find((x) => x.id === f.etapa)?.label}) del inventario?`)) return;
-    const { error } = await supabase.from("inventario").delete().eq("id", f.id);
-    avisar(error ? error.message : "Fila eliminada");
     cargar();
   };
 
@@ -253,9 +265,6 @@ function Inventario({ correo, salir }) {
                 <td className="p-3 whitespace-nowrap">
                   <button onClick={() => guardar(f)} className="cursor-pointer rounded-full bg-selva px-4 py-1.5 text-xs font-semibold text-papel">
                     Guardar
-                  </button>
-                  <button onClick={() => borrar(f)} className="ml-2 cursor-pointer text-xs text-terracota underline">
-                    Quitar
                   </button>
                 </td>
               </tr>

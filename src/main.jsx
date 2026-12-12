@@ -8,7 +8,7 @@ import "./index.css";
 
 // /admin: panel de inventario para administradores (login con Google)
 const Admin = lazy(() => import("./admin/Admin"));
-const esAdmin = window.location.pathname.replace(/\/+$/, "") === "/admin";
+const esAdmin = window.location.pathname.replace(/\/+$/, "") === `${import.meta.env.BASE_URL}admin`;
 
 createRoot(document.getElementById("root")).render(
   <StrictMode>

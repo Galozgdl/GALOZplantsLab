@@ -1,6 +1,6 @@
 # GALOZ Plants Lab — tareas pendientes
 
-Lista verificada el 6 de diciembre de 2026 contra `main`.
+Lista de partida del 6 de diciembre de 2026, con estado del inventario actualizado el 11 de diciembre.
 
 ## Instrucciones para la IA que ejecute estas tareas
 
@@ -12,9 +12,8 @@ Lista verificada el 6 de diciembre de 2026 contra `main`.
 
 ## Requiere acción del propietario
 
-- [ ] **Supabase:** crear proyecto gratuito, correr `supabase/inventario.sql` con los correos reales de administradores, activar Google y entregar `Project URL` + `anon key`. Hay un prompt listo para un agente en `docs/PROMPT_SUPABASE.md`.
-- [ ] **Correos de Gmail** de los administradores del inventario.
-- [ ] **Dominio** del sitio (para Redirect URLs y verificar la publicación).
+- [x] **Inventario:** proyecto y lectura pública del inventario conectados en el sitio; restricción del panel implementada en la base. No guardar configuración ni datos de cuenta en Git.
+- [ ] **Google:** completar la configuración pública de autenticación y validar el acceso autorizado de punta a punta.
 - [ ] **Subir el zip** a `public_html` de GoDaddy después de cada publicación en `main`.
 
 ## Requiere decisión del propietario
@@ -28,6 +27,6 @@ Lista verificada el 6 de diciembre de 2026 contra `main`.
 
 ## Técnicas (cuando Supabase esté conectado)
 
-- [ ] Compilar con `.env` real, publicar y probar el login de Google de punta a punta en `/admin` con un correo autorizado y uno no autorizado.
+- [ ] Probar el login de Google de punta a punta en el panel de inventario con cuentas autorizadas de prueba; comprobar que una cuenta sin permiso no pueda editar.
 - [ ] Decidir si el catálogo debe ocultar o marcar etapas sin inventario (hoy solo muestra insignia donde hay fila).
 - [ ] Opcional: guardar cotizaciones en la tabla `pedidos` (`supabase/schema.sql`, RPC `crear_pedido`) para tener historial.
