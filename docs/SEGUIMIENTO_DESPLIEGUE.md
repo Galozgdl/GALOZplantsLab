@@ -2,6 +2,14 @@
 
 Entradas de la más reciente a la más antigua. Cada entrada: fecha, alcance, archivos, pruebas reales, commit/estado de Git, estado de producción y siguiente paso.
 
+## Catálogo administrable publicado · 18 de diciembre de 2026 (Guadalajara)
+
+Publicado en GoDaddy desde `181d697` ([PR #1](https://github.com/Galozgdl/GALOZplantsLab/pull/1)). Administración permite editar precios en MXN por planta y etapa, crear o editar fichas y subir, ocultar y restaurar fotos. Sin precio, el catálogo muestra «Cotizar». Se aplicaron solo las dos migraciones aditivas de catálogo: 25 registros de inventario y 2 administradores antes y después, sin editar existencias. Las tablas nuevas quedaron vacías y el bucket de fotos, privado.
+
+Pasaron 16 pruebas del repositorio y el ensayo de migraciones y permisos en SQL con datos ficticios. En producción se verificaron catálogo, galería con 67 fotos, panel administrativo con sesión y entrega HTTPS del JS exacto `index-CTSwPp57.js` (SHA-256 `f3c1636c32a4eeb17e3620b1eba856572b1cbc2bd3860d8fb4ecf25de71f9eea`). No se guardó un precio ficticio ni se subió una foto de prueba al sitio público.
+
+Se compila con base `/GalozPlantsLab/` y solo la configuración pública del inventario. El ZIP final y el respaldo verificado `before.tgz` quedaron fuera de la raíz pública en el hosting. Se preservaron `.htaccess`, los archivos de marca/fotos y los assets previos; la portada se reemplazó tras instalar los nuevos assets. Para revertir el frontend, restaurar la portada desde el respaldo sin eliminar las tablas, fotos ni datos nuevos.
+
 ## Respaldo en Git del inventario conectado · 11 de diciembre de 2026
 
 Se conciliaron en `dev` los fuentes del inventario incorporado en el paquete del 7 de diciembre, sin reemplazar los cambios de catálogo existentes. Se creó un cliente dedicado al inventario; las lecturas usan columnas explícitas, el panel usa permisos de administrador y redirección compatible con subcarpetas, y las ediciones no incluyen datos de identidad del operador. La integración no activa pedidos ni cambia su flujo. La migración genérica de permisos y las pruebas sintéticas quedan versionadas; no se guardaron archivos de entorno, credenciales, datos ni ZIP.
