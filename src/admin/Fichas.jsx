@@ -1,19 +1,22 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { supabaseInventario as supabase } from "../lib/supabase";
 import { ETAPAS, PLANTAS } from "../data/plantas";
 import { bucketFotos, camposFichas, camposFotos, firmarFotos, prepararFoto, slugPlanta, tablaFichas, tablaFotos, urlFoto } from "../lib/fichas-catalogo.mjs";
 
 const campo = "mt-1 w-full rounded-lg border border-selva/20 bg-white px-3 py-2 text-selva";
 const boton = "rounded-lg bg-selva px-4 py-2 text-sm font-semibold text-white disabled:opacity-50";
+const secundario = "rounded-lg border border-selva/20 px-3 py-2 text-sm font-semibold text-selva disabled:opacity-50";
+const peligro = "rounded-lg border border-red-700/30 px-3 py-2 text-sm font-semibold text-red-800 disabled:opacity-50";
 const vacia = { nombre: "", cientifico: "", etiqueta: "" };
 
-function EditarFicha({ planta, plantas, guardar }) {
+function EditarFicha({ planta, plantas, guardar, cancelar }) {
   const [form, setForm] = useState(planta ?? vacia);
   const [mensaje, setMensaje] = useState(null);
   const [ocupado, setOcupado] = useState(false);
+  const enCurso = useRef(false);
   async function enviar(e) {
     e.preventDefault();
-    if (ocupado) return;
+    if (enCurso.current) return;
     const valores = Object.fromEntries(Object.keys(vacia).map((k) => [k, (form[k] ?? "").trim()]));
     const clave = planta?.slug ?? slugPlanta(valores.nombre);
     if (valores.nombre.length < 2 || !clave) {
@@ -24,6 +27,7 @@ function EditarFicha({ planta, plantas, guardar }) {
       setMensaje({ error: "Ya existe una planta con ese nombre. Selecciónala para editarla." });
       return;
     }
+    enCurso.current = true;
     setOcupado(true);
     setMensaje(null);
     try {
@@ -35,9 +39,8 @@ function EditarFicha({ planta, plantas, guardar }) {
       if (error?.code === "23505" || (!error && !data)) throw new Error("La ficha cambió en otra sesión. Recarga antes de volver a guardar.");
       if (error) throw new Error("No se pudo guardar la ficha.");
       guardar(data);
-      setMensaje({ ok: "Ficha guardada." });
     } catch (error) { setMensaje({ error: error.message }); }
-    finally { setOcupado(false); }
+    finally { enCurso.current = false; setOcupado(false); }
   }
   return (
     <form onSubmit={enviar} className="grid gap-3 sm:grid-cols-3">
@@ -47,9 +50,11 @@ function EditarFicha({ planta, plantas, guardar }) {
             onChange={(e) => setForm((f) => ({ ...f, [k]: e.target.value }))} />
         </label>)}
       <div className="sm:col-span-3">
-        <button className={boton} disabled={ocupado}>{ocupado ? "Guardando…" : planta ? "Guardar ficha" : "Agregar al catálogo"}</button>
+        <div className="flex flex-wrap gap-2">
+          <button type="submit" className={boton} disabled={ocupado}>{ocupado ? "Guardando…" : planta ? "Guardar cambios" : "Agregar planta"}</button>
+          <button type="button" className={secundario} disabled={ocupado} onClick={cancelar}>Cancelar</button>
+        </div>
         {mensaje?.error && <p role="alert" className="mt-2 text-sm text-red-800">{mensaje.error}</p>}
-        {mensaje?.ok && <p role="status" className="mt-2 text-sm text-selva">{mensaje.ok}</p>}
       </div>
     </form>
   );
@@ -154,21 +159,105 @@ function FotosFicha({ planta }) {
 }
 
 export default function Fichas({ plantas, disponible, guardar }) {
-  const [recienCreada, setRecienCreada] = useState(null);
-  const [seleccion, setSeleccion] = useState(plantas[0]?.slug ?? "");
-  const planta = plantas.find((p) => p.slug === seleccion);
+  const [vista, setVista] = useState({ modo: "lista" });
+  const [busca, setBusca] = useState("");
+  const [verRetiradas, setVerRetiradas] = useState(false);
+  const [mensaje, setMensaje] = useState(null);
+  const [ocupado, setOcupado] = useState(false);
+  const enCurso = useRef(false);
+  const focoLista = useRef(null);
+  const enfocarLista = useRef(false);
+  const planta = plantas.find((p) => p.slug === vista.slug);
+  const visibles = plantas.filter((p) => Boolean(p.archivada) === verRetiradas &&
+    p.nombre.toLocaleLowerCase("es-MX").includes(busca.trim().toLocaleLowerCase("es-MX")));
+
+  useEffect(() => {
+    if (vista.modo === "lista" && enfocarLista.current) {
+      enfocarLista.current = false;
+      focoLista.current?.focus();
+    }
+  }, [vista.modo]);
+
+  function abrir(modo, slug) {
+    setMensaje(null);
+    setVista({ modo, slug });
+  }
+  function volver(aviso = null, limpiarFiltro = false) {
+    if (limpiarFiltro) setBusca("");
+    setMensaje(aviso);
+    enfocarLista.current = true;
+    setVista({ modo: "lista" });
+  }
+  async function cambiarVisibilidad() {
+    if (!planta || enCurso.current || !["eliminar", "restaurar"].includes(vista.modo)) return;
+    const archivada = vista.modo === "eliminar";
+    if (Boolean(planta.archivada) === archivada) return;
+    enCurso.current = true;
+    setOcupado(true);
+    setMensaje(null);
+    try {
+      const tabla = supabase.from(tablaFichas);
+      const consulta = planta.revision
+        ? tabla.update({ archivada, revision: planta.revision + 1 }).eq("planta", planta.slug).eq("revision", planta.revision)
+        : tabla.insert({ planta: planta.slug, nombre: planta.nombre, cientifico: planta.cientifico ?? "",
+            etiqueta: planta.etiqueta ?? "", nueva: false, archivada });
+      const { data, error } = await consulta.select(camposFichas).maybeSingle();
+      if (error?.code === "23505" || (!error && !data)) throw new Error("La ficha cambió en otra sesión. Recarga el panel antes de continuar.");
+      if (error) throw new Error("No se pudo cambiar la visibilidad de la ficha.");
+      guardar(data);
+      volver({ ok: archivada ? "Planta retirada del catálogo." : "Planta restaurada en el catálogo." });
+    } catch (error) { setMensaje({ error: error.message }); }
+    finally { enCurso.current = false; setOcupado(false); }
+  }
+
   return <section className="mt-6 rounded-2xl border border-selva/10 bg-white/70 p-4 sm:p-6" aria-labelledby="fichas-titulo">
     <h2 id="fichas-titulo" className="font-display text-3xl font-semibold text-selva">Plantas y fotos</h2>
-    {!disponible ? <p className="text-sm text-musgo">El editor de fichas no está disponible. El inventario y los precios siguen separados.</p> : <>
-      <label className="my-4 block max-w-xl text-sm font-semibold text-selva">Planta para editar
-        <select className={campo} value={seleccion} onChange={(e) => { setSeleccion(e.target.value); setRecienCreada(null); }}>
-          <option value="">Agregar una planta nueva…</option>
-          {plantas.map((p) => <option key={p.slug} value={p.slug}>{p.nombre}</option>)}
-        </select>
-      </label>
-      <EditarFicha key={seleccion} planta={planta} plantas={plantas} guardar={(f) => { guardar(f); setSeleccion(f.planta); if (!planta) setRecienCreada(f.nombre); }} />
-      {recienCreada && <p role="status" className="text-sm text-selva">Se agregó {recienCreada}. Ya puedes subir fotos y asignar precios.</p>}
-      {planta && <FotosFicha key={planta.slug} planta={planta} />}
+    {!disponible ? <p className="text-sm text-musgo">No se pudieron cargar las fichas. Si no aparecen, recarga el panel.</p> : <>
+      {mensaje?.ok && <p role="status" className="my-2 text-sm text-selva">{mensaje.ok}</p>}
+      {mensaje?.error && <p role="alert" className="my-2 text-sm text-red-800">{mensaje.error}</p>}
+      {vista.modo === "lista" && <>
+        <div className="my-4 flex flex-wrap items-end gap-3">
+          <label className="w-full text-sm font-semibold text-selva sm:w-64">Buscar ficha
+            <input ref={focoLista} value={busca} className={campo} onChange={(e) => setBusca(e.target.value)} />
+          </label>
+          <button type="button" className={boton} onClick={() => { setVerRetiradas(false); abrir("agregar"); }}>Agregar planta</button>
+          <button type="button" className={secundario} aria-pressed={verRetiradas} onClick={() => setVerRetiradas((v) => !v)}>
+            {verRetiradas ? "Ver plantas activas" : "Ver plantas retiradas"}
+          </button>
+        </div>
+        {!visibles.length && <p className="text-sm text-musgo">{busca.trim() ? "No hay fichas con esa búsqueda." : verRetiradas ? "No hay plantas retiradas." : "No hay plantas activas."}</p>}
+        <ul className="max-h-96 divide-y divide-selva/10 overflow-y-auto rounded-lg border border-selva/10">
+          {visibles.map((p) => <li key={p.slug} className="flex flex-wrap items-center justify-between gap-2 p-3">
+            <span className="break-words font-semibold text-selva">{p.nombre}</span>
+            <div className="flex flex-wrap gap-2">
+              {verRetiradas
+                ? <button type="button" className={secundario} aria-label={`Restaurar ${p.nombre}`} onClick={() => abrir("restaurar", p.slug)}>Restaurar</button>
+                : <>
+                  <button type="button" className={secundario} aria-label={`Editar ${p.nombre}`} onClick={() => abrir("editar", p.slug)}>Editar</button>
+                  <button type="button" className={peligro} aria-label={`Eliminar ${p.nombre}`} onClick={() => abrir("eliminar", p.slug)}>Eliminar</button>
+                </>}
+            </div>
+          </li>)}
+        </ul>
+      </>}
+      {(vista.modo === "agregar" || (vista.modo === "editar" && planta)) && <>
+        <h3 className="mb-3 mt-4 font-display text-2xl text-selva">{planta ? `Editar: ${planta.nombre}` : "Agregar una planta"}</h3>
+        <EditarFicha key={planta?.slug ?? "nueva"} planta={planta} plantas={plantas} cancelar={() => volver()}
+          guardar={(f) => { guardar(f); volver({ ok: planta ? "Cambios guardados." : "Planta agregada. En Editar puedes subir sus fotos." }, !planta); }} />
+        {planta && <FotosFicha key={planta.slug} planta={planta} />}
+      </>}
+      {["eliminar", "restaurar"].includes(vista.modo) && planta && <div className="mt-4 rounded-xl border border-selva/15 p-4">
+        <h3 className="font-display text-2xl text-selva">{vista.modo === "eliminar" ? "Eliminar" : "Restaurar"} {planta.nombre}</h3>
+        <p className="mb-3 text-sm text-musgo">{vista.modo === "eliminar"
+          ? "Se retirará de todas las etapas del catálogo y de la galería. Se conservan las existencias, precios y fotos para poder restaurarla."
+          : "Volverá a aparecer con sus precios y con las fotos que estaban visibles."}</p>
+        <div className="flex flex-wrap gap-2">
+          <button type="button" className={secundario} disabled={ocupado} onClick={() => volver()}>Cancelar</button>
+          <button type="button" className={vista.modo === "eliminar" ? peligro : boton} disabled={ocupado} onClick={cambiarVisibilidad}>
+            {ocupado ? "Guardando…" : vista.modo === "eliminar" ? "Confirmar eliminación" : "Confirmar restauración"}
+          </button>
+        </div>
+      </div>}
     </>}
   </section>;
 }

@@ -6,7 +6,7 @@ import { ESTADOS } from "../data/inventario";
 import { Boton } from "../components/ui";
 import Precios from "./Precios";
 import Fichas from "./Fichas";
-import { camposFichas, plantasAdministrables, tablaFichas } from "../lib/fichas-catalogo.mjs";
+import { camposFichas, filasFotosCompletas, plantasAdministrables, tablaFichas } from "../lib/fichas-catalogo.mjs";
 
 // Panel de inventario. Solo entran los correos de Google dados de alta en la tabla "admins".
 
@@ -136,12 +136,14 @@ function Inventario({ correo, salir }) {
   const [fichas, setFichas] = useState(null);
   useEffect(() => {
     let vigente = true;
-    Promise.resolve(supabase.from(tablaFichas).select(camposFichas)).then(({ data, error }) => {
-      if (vigente && !error) setFichas(data ?? []);
+    Promise.resolve(supabase.from(tablaFichas).select(camposFichas, { count: "exact" }).order("planta")).then((resultado) => {
+      const filas = filasFotosCompletas(resultado);
+      if (vigente && filas !== null) setFichas(filas);
     }).catch(() => {});
     return () => { vigente = false; };
   }, []);
   const plantas = useMemo(() => plantasAdministrables(PLANTAS_BASE, fichas ?? []), [fichas]);
+  const plantasActivas = plantas.filter((p) => !p.archivada);
   const nombreDe = (slug, respaldo = slug) => plantas.find((p) => p.slug === slug)?.nombre || respaldo;
 
   const cargar = () =>
@@ -171,9 +173,11 @@ function Inventario({ correo, salir }) {
 
   const agregar = async (e) => {
     e.preventDefault();
+    const planta = plantasActivas.find((p) => p.slug === nueva.planta) ?? plantasActivas[0];
+    if (!planta || fichas === null) return;
     const { error } = await supabase
       .from("inventario")
-      .insert({ planta: nueva.planta, nombre: nombreDe(nueva.planta), ...cambiosInventario(nueva) });
+      .insert({ planta: planta.slug, nombre: planta.nombre, ...cambiosInventario(nueva) });
     avisar(error ? error.message : "Planta agregada");
     if (!error) setNueva(NUEVA);
     cargar();
@@ -200,13 +204,13 @@ function Inventario({ correo, salir }) {
 
       <Fichas plantas={plantas} disponible={fichas !== null}
         guardar={(nuevaFicha) => setFichas((fs) => [...(fs ?? []).filter((f) => f.planta !== nuevaFicha.planta), nuevaFicha])} />
-      <Precios plantas={plantas} />
+      <Precios plantas={plantasActivas} />
 
       <form onSubmit={agregar} className="mt-8 grid gap-3 rounded-2xl border border-selva/10 bg-white/70 p-4 sm:grid-cols-[2fr_1fr_1fr_90px_auto] sm:items-end">
         <label className="text-xs font-semibold text-selva">
           Planta
-          <select className={`${sel} mt-1 w-full`} value={nueva.planta} onChange={(e) => setNueva({ ...nueva, planta: e.target.value })}>
-            {plantas.map((p) => (
+          <select className={`${sel} mt-1 w-full`} value={plantasActivas.some((p) => p.slug === nueva.planta) ? nueva.planta : (plantasActivas[0]?.slug ?? "")} onChange={(e) => setNueva({ ...nueva, planta: e.target.value })}>
+            {plantasActivas.map((p) => (
               <option key={p.slug} value={p.slug}>
                 {p.nombre}
               </option>
@@ -237,7 +241,7 @@ function Inventario({ correo, salir }) {
           Cantidad
           <input type="number" min="0" className={`${sel} mt-1 w-full`} value={nueva.cantidad} onChange={(e) => setNueva({ ...nueva, cantidad: e.target.value })} />
         </label>
-        <Boton type="submit" variante="selva" className="!py-2">
+        <Boton type="submit" variante="selva" className="!py-2" disabled={fichas === null || !plantasActivas.length}>
           Agregar
         </Boton>
       </form>

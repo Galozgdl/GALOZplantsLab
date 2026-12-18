@@ -1,7 +1,7 @@
 export const tablaFichas = "fichas_catalogo";
 export const tablaFotos = "fotos_catalogo";
 export const bucketFotos = "galoz-fotos-catalogo";
-export const camposFichas = "planta,nombre,cientifico,etiqueta,nueva,revision";
+export const camposFichas = "planta,nombre,cientifico,etiqueta,nueva,revision,archivada";
 export const camposFotos = "planta,etapa,ruta,origen,oculta";
 export const duracionFoto = 900;
 
@@ -15,7 +15,7 @@ export function plantasAdministrables(base, fichas) {
   for (const f of fichas) {
     const p = union.get(f.planta);
     if (p || f.nueva) union.set(f.planta, { ...p, slug: f.planta, nombre: f.nombre,
-      cientifico: f.cientifico, etiqueta: f.etiqueta, revision: f.revision, nueva: f.nueva });
+      cientifico: f.cientifico, etiqueta: f.etiqueta, revision: f.revision, nueva: f.nueva, archivada: f.archivada === true });
   }
   return Array.from(union.values());
 }
@@ -38,12 +38,12 @@ export function fotosDeEtapa({ planta, etapa, fotos = [] }, filas) {
 export function aplicarFichas(productos, fichas, fotos, etapas, modelo, base = []) {
   const porEtapa = new Map(base.map((p) => [JSON.stringify([p.planta,p.etapa]), p.fotos]));
   const cambios = new Map(fichas.map((f) => [f.planta, f]));
-  const salida = productos.map((p) => {
+  const salida = productos.filter((p) => !cambios.get(p.planta)?.archivada).map((p) => {
     const c = cambios.get(p.planta);
     return { ...p, ...(c ? { nombre: c.nombre, cientifico: c.cientifico, etiqueta: c.etiqueta } : {}),
       fotos: fotosDeEtapa({ ...p, fotos:[...(p.fotos ?? []), ...(porEtapa.get(JSON.stringify([p.planta,p.etapa])) ?? [])] }, fotos) };
   });
-  for (const f of fichas.filter((h) => h.nueva)) {
+  for (const f of fichas.filter((h) => h.nueva && !h.archivada)) {
     for (const e of etapas) {
       if (salida.some((p) => p.planta === f.planta && p.etapa === e.id)) continue;
       const p = { id: `catalogo-${f.planta}-${e.id}`, planta: f.planta, etapa: e.id,

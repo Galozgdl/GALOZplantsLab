@@ -2,6 +2,10 @@
 
 Entradas de la más reciente a la más antigua. Cada entrada: fecha, alcance, archivos, pruebas reales, commit/estado de Git, estado de producción y siguiente paso.
 
+## Agregar, editar y eliminar una ficha a la vez · 18 de diciembre de 2026 (Guadalajara)
+
+En dev: formulario por acción, protección contra doble envío y regreso a la lista al guardar. Eliminar retira del catálogo/galería con confirmación y permite restaurar sin borrar existencias, precios ni archivos. La migración `supabase/archivar-fichas-catalogo.sql` debe ir antes del frontend. No usar una versión web que ignore fichas retiradas para revertir una vez que existan: podría volver a mostrar plantas y fotos retiradas. Pruebas antes de publicar: 16 de Node; migración y permisos en Postgres desechable; flujo de alta con doble clic, edición, cancelación, retiro y restauración en navegador con datos ficticios; revisión a 390 px. No modificar ni borrar filas de producción como parte de una prueba.
+
 ## Catálogo administrable publicado · 18 de diciembre de 2026 (Guadalajara)
 
 Publicado en GoDaddy desde `181d697` ([PR #1](https://github.com/Galozgdl/GALOZplantsLab/pull/1)). Administración permite editar precios en MXN por planta y etapa, crear o editar fichas y subir, ocultar y restaurar fotos. Sin precio, el catálogo muestra «Cotizar». Se aplicaron solo las dos migraciones aditivas de catálogo: 25 registros de inventario y 2 administradores antes y después, sin editar existencias. Las tablas nuevas quedaron vacías y el bucket de fotos, privado.

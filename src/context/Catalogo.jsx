@@ -42,7 +42,7 @@ export function CatalogoProvider({ children }) {
     window.addEventListener("focus", consultar);
     return () => { vigente = false; window.removeEventListener("focus", consultar); };
   }, []);
-  const [fichas, setFichas] = useState([]);
+  const [fichas, setFichas] = useState(null);
   const [fotos, setFotos] = useState(null);
   const [errorFotos, setErrorFotos] = useState(false);
   useEffect(() => {
@@ -53,8 +53,9 @@ export function CatalogoProvider({ children }) {
       const vigente = () => vivo && turno === id;
       void (async () => {
         try {
-          const { data, error } = await supabaseInventario.from(tablaFichas).select(camposFichas);
-          if (vigente() && !error && Array.isArray(data)) setFichas(data);
+          const respuesta = await supabaseInventario.from(tablaFichas).select(camposFichas, { count: "exact" }).order("planta");
+          const filas = filasFotosCompletas(respuesta);
+          if (vigente() && filas !== null) setFichas(filas);
         } catch { /* La consulta de fichas no debe bloquear la de fotos. */ }
       })();
       void (async () => {
@@ -84,6 +85,7 @@ export function CatalogoProvider({ children }) {
   }, []);
   const productos = useMemo(() => {
     if (!supabaseInventario) return estado.productos;
+    if (fichas === null) return []; // No mostrar fichas retiradas hasta verificar el catálogo.
     const catalogo = aplicarFichas(estado.productos, fichas, fotos, ETAPAS, PLANTAS[0], PLANTAS);
     return aplicarPrecios(catalogo, tarifas ?? new Map(), tarifas !== null);
   }, [estado.productos, tarifas, fichas, fotos]);
