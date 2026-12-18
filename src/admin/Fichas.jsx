@@ -89,8 +89,9 @@ function FotosFicha({ planta }) {
     setAviso(null);
     try {
       const imagen = await prepararFoto(archivo);
-      const ruta = `${planta.slug}/${etapa}/${crypto.randomUUID()}.webp`;
-      const { error: errorSubir } = await supabase.storage.from(bucketFotos).upload(ruta, imagen, { contentType: "image/webp", cacheControl: "60" });
+      const extension = imagen.type === "image/jpeg" ? "jpg" : "webp";
+      const ruta = `${planta.slug}/${etapa}/${crypto.randomUUID()}.${extension}`;
+      const { error: errorSubir } = await supabase.storage.from(bucketFotos).upload(ruta, imagen, { contentType: imagen.type, cacheControl: "60" });
       if (errorSubir) throw new Error("No se pudo subir la imagen.");
       const { error } = await supabase.from(tablaFotos).insert({ planta:planta.slug, etapa, ruta, origen:"subida", oculta:false });
       if (error) throw new Error("La imagen no quedó publicada. Recarga para verificar antes de volver a subirla.");

@@ -2,6 +2,10 @@
 
 Entradas de la más reciente a la más antigua. Cada entrada: fecha, alcance, archivos, pruebas reales, commit/estado de Git, estado de producción y siguiente paso.
 
+## Compatibilidad de carga de fotos con Safari · candidato del 18 de diciembre
+
+Safari puede devolver PNG cuando el lienzo no sabe codificar WebP. Se conserva WebP donde funciona y se recodifica a JPEG cuando es necesario. Se mantiene el límite de salida de 2 MB y no se envían los metadatos originales. La migración adicional acepta WebP/JPEG, sin hacer público el bucket ni cambiar administradores. Pasaron 17 pruebas locales, la compilación y el ensayo SQL con datos ficticios. El candidato no está publicado; falta comprobar una carga real en Safari de iPhone. Se mantiene en una rama aislada por requerir una migración coordinada con el frontend.
+
 ## Catálogo administrable publicado · 18 de diciembre de 2026 (Guadalajara)
 
 Publicado en GoDaddy desde `181d697` ([PR #1](https://github.com/Galozgdl/GALOZplantsLab/pull/1)). Administración permite editar precios en MXN por planta y etapa, crear o editar fichas y subir, ocultar y restaurar fotos. Sin precio, el catálogo muestra «Cotizar». Se aplicaron solo las dos migraciones aditivas de catálogo: 25 registros de inventario y 2 administradores antes y después, sin editar existencias. Las tablas nuevas quedaron vacías y el bucket de fotos, privado.
