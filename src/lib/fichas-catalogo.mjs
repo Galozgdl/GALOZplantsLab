@@ -20,7 +20,13 @@ export function plantasAdministrables(base, fichas) {
   return Array.from(union.values());
 }
 
+// null significa que aún no sabemos cuáles de las fotos incluidas están ocultas.
+export function filasFotosCompletas({ data, error, count }) {
+  return !error && Array.isArray(data) && count === data.length ? data : null;
+}
+
 export function fotosDeEtapa({ planta, etapa, fotos = [] }, filas) {
+  if (filas === null) return [];
   const extras = filas.filter((f) => f.planta === planta && f.etapa === etapa);
   const ocultas = new Set(extras.filter((f) => f.origen === "base" && f.oculta).map((f) => f.ruta));
   return [...new Set([

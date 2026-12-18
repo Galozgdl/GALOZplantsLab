@@ -7,7 +7,7 @@ import { INVENTARIO_INICIAL } from "../data/inventario";
 
 import { aplicarPrecios, camposPrecios, indexarPrecios, tablaPrecios } from "../lib/precios-catalogo.mjs";
 
-import { aplicarFichas, camposFichas, camposFotos, firmarFotos, tablaFichas, tablaFotos } from "../lib/fichas-catalogo.mjs";
+import { aplicarFichas, camposFichas, camposFotos, filasFotosCompletas, firmarFotos, tablaFichas, tablaFotos } from "../lib/fichas-catalogo.mjs";
 
 const Ctx = createContext(null);
 const num = (o, campos) => ({ ...o, ...Object.fromEntries(campos.map((c) => [c, Number(o[c]) || 0])) });
@@ -43,25 +43,39 @@ export function CatalogoProvider({ children }) {
     return () => { vigente = false; window.removeEventListener("focus", consultar); };
   }, []);
   const [fichas, setFichas] = useState([]);
-  const [fotos, setFotos] = useState([]);
+  const [fotos, setFotos] = useState(null);
+  const [errorFotos, setErrorFotos] = useState(false);
   useEffect(() => {
     if (!supabaseInventario) return;
     let vivo = true, id = 0;
-    const cargar = async () => {
+    const cargar = () => {
       const turno = ++id;
-      try {
-        const [f, a] = await Promise.all([
-          supabaseInventario.from(tablaFichas).select(camposFichas),
-          supabaseInventario.from(tablaFotos).select(camposFotos).order("ruta"),
-        ]);
-        if (vivo && turno === id && !f.error) setFichas(f.data ?? []);
-        if (a.error) return;
-        const filas = a.data ?? [];
-        let listas;
-        try { listas = await firmarFotos(supabaseInventario, filas); }
-        catch { listas = filas; } // Conserva las exclusiones aunque Storage no responda.
-        if (vivo && turno === id) setFotos(listas);
-      } catch { /* El catálogo base sigue disponible. */ }
+      const vigente = () => vivo && turno === id;
+      void (async () => {
+        try {
+          const { data, error } = await supabaseInventario.from(tablaFichas).select(camposFichas);
+          if (vigente() && !error && Array.isArray(data)) setFichas(data);
+        } catch { /* La consulta de fichas no debe bloquear la de fotos. */ }
+      })();
+      void (async () => {
+        try {
+          const respuesta = await supabaseInventario.from(tablaFotos).select(camposFotos, { count: "exact" }).order("ruta");
+          if (!vigente()) return;
+          const filas = filasFotosCompletas(respuesta);
+          if (filas === null) { setErrorFotos(true); return; }
+          setErrorFotos(false);
+          // Aplica las exclusiones de inmediato, aunque Storage no pueda firmar.
+          setFotos((anteriores) => {
+            const urls = new Map((anteriores ?? []).map((f) => [f.ruta, f.url]));
+            return filas.map((f) => f.origen === "subida" && !f.oculta && urls.get(f.ruta)
+              ? { ...f, url: urls.get(f.ruta) } : f);
+          });
+          try {
+            const listas = await firmarFotos(supabaseInventario, filas);
+            if (vigente()) setFotos(listas);
+          } catch { /* No desmonta las exclusiones confirmadas. */ }
+        } catch { if (vigente()) setErrorFotos(true); }
+      })();
     };
     cargar();
     window.addEventListener("focus", cargar);
@@ -116,7 +130,8 @@ export function CatalogoProvider({ children }) {
     };
   }, []);
 
-  return <Ctx.Provider value={{ ...estado, productos, inventario }}>{children}</Ctx.Provider>;
+  const estadoFotos = !supabaseInventario || fotos !== null ? "listo" : errorFotos ? "error" : "cargando";
+  return <Ctx.Provider value={{ ...estado, productos, inventario, estadoFotos }}>{children}</Ctx.Provider>;
 }
 
 export const useCatalogo = () => useContext(Ctx);

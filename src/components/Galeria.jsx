@@ -10,7 +10,7 @@ export default function Galeria() {
   const [planta, setPlanta] = useState("todas");
   const [abierta, setAbierta] = useState(null);
 
-  const { productos } = useCatalogo();
+  const { productos, estadoFotos } = useCatalogo();
   const FOTOS = useMemo(() => productos.flatMap((p) => (p.fotos ?? []).map((src) => ({
     src: urlFoto(src, import.meta.env.BASE_URL), planta:p.planta, nombre:p.nombre, etapa:p.etapa,
     etapaLabel: ETAPAS.find((e) => e.id === p.etapa)?.label ?? p.etapa,
@@ -104,7 +104,11 @@ export default function Galeria() {
             ))}
           </AnimatePresence>
         </motion.div>
-        {!lista.length && <p className="mt-10 text-center text-musgo">Aún no hay fotos de esta planta en esta etapa.</p>}
+        {!lista.length && <p role="status" className="mt-10 text-center text-musgo">{
+          estadoFotos === "cargando" ? "Cargando fotos del catálogo…"
+          : estadoFotos === "error" ? "No pudimos cargar las fotos. El catálogo sigue disponible."
+          : "Aún no hay fotos de esta planta en esta etapa."
+        }</p>}
       </div>
 
       <AnimatePresence>

@@ -128,7 +128,14 @@ Antes de publicar, aplicar una vez en Supabase de pruebas
 Confirmar con visitante, usuario autenticado sin permisos y administrador
 que no hay políticas amplias de Storage que amplíen estos permisos. Verificar
 alta, edición sin cambio de identificador, subida y retirada/restauración en
-tarjeta y galería desde una pestaña nueva. Los archivos huérfanos de una
+tarjeta y galería desde una pestaña nueva. Ocultar una foto incluida y abrir
+una pestaña privada con la consulta de fotos demorada, fallida (o incompleta)
+y luego recuperada: durante la espera la tarjeta conserva su ilustración y la
+galería informa el estado; la foto oculta nunca debe aparecer. En una pestaña
+con una lectura previa, los fallos transitorios no deben deshacer una
+exclusión ya conocida. Al restaurar y recargar, la foto reaparece. Comprobar
+aparte que ocultar una subida detiene la emisión de nuevos enlaces anónimos.
+Los archivos huérfanos de una
 subida sin ficha quedan privados y requieren revisión operativa. Respaldar las
 tablas y el bucket por separado para recuperarlos. No tocar inventario,
 catálogo publicado ni datos reales para probar este cambio.

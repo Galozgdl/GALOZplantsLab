@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { PLANTAS, PLANTAS_BASE, ETAPAS } from "../src/data/plantas.js";
-import { aplicarFichas, plantasAdministrables, slugPlanta, urlFoto, firmarFotos } from "../src/lib/fichas-catalogo.mjs";
+import { aplicarFichas, plantasAdministrables, slugPlanta, urlFoto, firmarFotos, filasFotosCompletas } from "../src/lib/fichas-catalogo.mjs";
 import { aplicarPrecios, indexarPrecios } from "../src/lib/precios-catalogo.mjs";
 import { totales } from "../src/lib/precio.js";
 
@@ -64,4 +64,19 @@ test("el carrito respeta el mínimo exacto aun con precios decimales", () => {
     assert.equal(t.subtotal,subtotal);
     assert.equal(t.faltaMinimo,faltante);
   }
+});
+
+test("una vista nueva no muestra fotos antes de confirmar una lectura completa", () => {
+  const ruta = original.fotos[0];
+  const fila = { planta: original.planta, etapa: original.etapa, ruta, origen: "base", oculta: true };
+  for (const respuesta of [{error: true}, {data: [], count: 1}, {data: [], count: null}]) {
+    assert.equal(filasFotosCompletas(respuesta), null);
+    const [p] = aplicarFichas(PLANTAS, [edicion], filasFotosCompletas(respuesta), ETAPAS, original);
+    assert.equal(p.nombre, edicion.nombre);
+    assert.deepEqual(p.fotos, []);
+  }
+  const ver = (data) => aplicarFichas(PLANTAS, [], filasFotosCompletas({ data, count: data.length }), ETAPAS, original)[0].fotos;
+  assert.ok(!ver([fila]).includes(ruta));
+  assert.ok(ver([{ ...fila, oculta: false }]).includes(ruta));
+  assert.ok(ver([]).includes(ruta));
 });
