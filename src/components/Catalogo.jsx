@@ -6,6 +6,7 @@ import { ETAPAS } from "../data/plantas";
 import { esMayoreo, mxn, precioUnitario, textoPrecio, tienePrecio } from "../lib/precio";
 import { waLink } from "../config";
 import { textoInventario } from "../data/inventario";
+import { urlFoto } from "../lib/fichas-catalogo.mjs";
 import Ilustracion from "./Ilustracion";
 import { Icono, Kicker, Titulo, cx } from "./ui";
 
@@ -34,7 +35,7 @@ function Cantidad({ qty, onChange, className }) {
 function Fotos({ p, className }) {
   const slides = [null, ...(p.fotos || [])];
   const [i, setI] = useState(0);
-  const actual = slides[i];
+  const actual = slides[i] ?? null;
   return (
     <div className={cx("relative overflow-hidden", className)} style={{ background: p.fondo }}>
       <AnimatePresence initial={false} mode="popLayout">
@@ -57,7 +58,7 @@ function Fotos({ p, className }) {
         ) : (
           <motion.img
             key={actual}
-            src={actual}
+            src={urlFoto(actual, import.meta.env.BASE_URL)}
             alt={`${p.nombre}, foto ${i}`}
             loading="lazy"
             initial={{ opacity: 0 }}

@@ -5,11 +5,13 @@ import { ETAPAS, PLANTAS_BASE } from "../data/plantas";
 import { ESTADOS } from "../data/inventario";
 import { Boton } from "../components/ui";
 import Precios from "./Precios";
+import Fichas from "./Fichas";
+import { camposFichas, plantasAdministrables, tablaFichas } from "../lib/fichas-catalogo.mjs";
 
 // Panel de inventario. Solo entran los correos de Google dados de alta en la tabla "admins".
 
 const NUEVA = { planta: PLANTAS_BASE[0].slug, etapa: "in-vitro", estado: "en-proceso", cantidad: 0 };
-const nombreDe = (slug) => PLANTAS_BASE.find((p) => p.slug === slug)?.nombre || slug;
+
 
 function Marco({ children }) {
   return (
@@ -131,6 +133,17 @@ function Inventario({ correo, salir }) {
   const [msg, setMsg] = useState(null);
   const [filtro, setFiltro] = useState("");
 
+  const [fichas, setFichas] = useState(null);
+  useEffect(() => {
+    let vigente = true;
+    Promise.resolve(supabase.from(tablaFichas).select(camposFichas)).then(({ data, error }) => {
+      if (vigente && !error) setFichas(data ?? []);
+    }).catch(() => {});
+    return () => { vigente = false; };
+  }, []);
+  const plantas = useMemo(() => plantasAdministrables(PLANTAS_BASE, fichas ?? []), [fichas]);
+  const nombreDe = (slug, respaldo = slug) => plantas.find((p) => p.slug === slug)?.nombre || respaldo;
+
   const cargar = () =>
     supabase
       .from("inventario")
@@ -152,7 +165,7 @@ function Inventario({ correo, salir }) {
       .from("inventario")
       .update(cambiosInventario(f))
       .eq("id", f.id);
-    avisar(error ? error.message : `Guardado: ${f.nombre}`);
+    avisar(error ? error.message : `Guardado: ${nombreDe(f.planta, f.nombre)}`);
     cargar();
   };
 
@@ -167,7 +180,7 @@ function Inventario({ correo, salir }) {
   };
 
   const cambiar = (id, k, v) => setFilas((xs) => xs.map((x) => (x.id === id ? { ...x, [k]: v } : x)));
-  const visibles = useMemo(() => filas.filter((f) => f.nombre.toLowerCase().includes(filtro.toLowerCase())), [filas, filtro]);
+  const visibles = useMemo(() => filas.filter((f) => nombreDe(f.planta, f.nombre).toLowerCase().includes(filtro.toLowerCase())), [filas, filtro, plantas]);
   const sel = "rounded-lg border border-selva/15 bg-white px-2 py-1.5 text-sm outline-none focus:border-selva";
 
   return (
@@ -185,13 +198,15 @@ function Inventario({ correo, salir }) {
         <input value={filtro} onChange={(e) => setFiltro(e.target.value)} placeholder="Buscar planta…" className={`${sel} w-56`} />
       </div>
 
-      <Precios />
+      <Fichas plantas={plantas} disponible={fichas !== null}
+        guardar={(nuevaFicha) => setFichas((fs) => [...(fs ?? []).filter((f) => f.planta !== nuevaFicha.planta), nuevaFicha])} />
+      <Precios plantas={plantas} />
 
       <form onSubmit={agregar} className="mt-8 grid gap-3 rounded-2xl border border-selva/10 bg-white/70 p-4 sm:grid-cols-[2fr_1fr_1fr_90px_auto] sm:items-end">
         <label className="text-xs font-semibold text-selva">
           Planta
           <select className={`${sel} mt-1 w-full`} value={nueva.planta} onChange={(e) => setNueva({ ...nueva, planta: e.target.value })}>
-            {PLANTAS_BASE.map((p) => (
+            {plantas.map((p) => (
               <option key={p.slug} value={p.slug}>
                 {p.nombre}
               </option>
@@ -243,7 +258,7 @@ function Inventario({ correo, salir }) {
           <tbody className="divide-y divide-selva/10">
             {visibles.map((f) => (
               <tr key={f.id}>
-                <td className="p-3 font-semibold text-selva">{f.nombre}</td>
+                <td className="p-3 font-semibold text-selva">{nombreDe(f.planta, f.nombre)}</td>
                 <td className="p-3">
                   <select className={sel} value={f.etapa} onChange={(e) => cambiar(f.id, "etapa", e.target.value)}>
                     {ETAPAS.map((x) => (

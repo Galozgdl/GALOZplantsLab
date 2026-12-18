@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { supabaseInventario as supabase } from "../lib/supabase";
-import { ETAPAS, PLANTAS_BASE } from "../data/plantas";
+import { ETAPAS } from "../data/plantas";
 import { camposPrecios, clavePrecio, indexarPrecios, leerCentavos, tablaPrecios } from "../lib/precios-catalogo.mjs";
 
 const campo = "mt-1 w-full rounded-lg border border-selva/20 bg-white px-3 py-2 text-selva";
@@ -43,8 +43,8 @@ function PrecioEtapa({ planta, etapa, anterior, guardar }) {
   );
 }
 
-export default function Precios() {
-  const [planta, setPlanta] = useState(PLANTAS_BASE[0].slug);
+export default function Precios({ plantas }) {
+  const [planta, setPlanta] = useState(plantas[0].slug);
   const [precios, setPrecios] = useState(null);
   const [fallo, setFallo] = useState(false);
   const [revision, setRevision] = useState(0);
@@ -86,7 +86,7 @@ export default function Precios() {
         <label className="block max-w-lg text-sm font-semibold text-selva">
           Planta para editar precios
           <select className={campo} value={planta} onChange={(e) => setPlanta(e.target.value)}>
-            {PLANTAS_BASE.map((p) => <option key={p.slug} value={p.slug}>{p.nombre}</option>)}
+            {plantas.map((p) => <option key={p.slug} value={p.slug}>{p.nombre}</option>)}
           </select>
         </label>
         <div className="mt-4 grid gap-3 md:grid-cols-3">

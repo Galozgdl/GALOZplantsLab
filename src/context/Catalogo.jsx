@@ -1,11 +1,13 @@
 import { createContext, useContext, useEffect, useMemo, useState } from "react";
 import { supabase, supabaseInventario } from "../lib/supabase";
 import { camposPublicos } from "../lib/inventario-seguro.js";
-import { PLANTAS, PLANTAS_BASE } from "../data/plantas";
+import { ETAPAS, PLANTAS, PLANTAS_BASE } from "../data/plantas";
 import { ZONAS } from "../data/zonas";
 import { INVENTARIO_INICIAL } from "../data/inventario";
 
 import { aplicarPrecios, camposPrecios, indexarPrecios, tablaPrecios } from "../lib/precios-catalogo.mjs";
+
+import { aplicarFichas, camposFichas, camposFotos, firmarFotos, tablaFichas, tablaFotos } from "../lib/fichas-catalogo.mjs";
 
 const Ctx = createContext(null);
 const num = (o, campos) => ({ ...o, ...Object.fromEntries(campos.map((c) => [c, Number(o[c]) || 0])) });
@@ -40,9 +42,37 @@ export function CatalogoProvider({ children }) {
     window.addEventListener("focus", consultar);
     return () => { vigente = false; window.removeEventListener("focus", consultar); };
   }, []);
-  const productos = useMemo(() => supabaseInventario
-    ? aplicarPrecios(estado.productos, tarifas ?? new Map(), tarifas !== null)
-    : estado.productos, [estado.productos, tarifas]);
+  const [fichas, setFichas] = useState([]);
+  const [fotos, setFotos] = useState([]);
+  useEffect(() => {
+    if (!supabaseInventario) return;
+    let vivo = true, id = 0;
+    const cargar = async () => {
+      const turno = ++id;
+      try {
+        const [f, a] = await Promise.all([
+          supabaseInventario.from(tablaFichas).select(camposFichas),
+          supabaseInventario.from(tablaFotos).select(camposFotos).order("ruta"),
+        ]);
+        if (vivo && turno === id && !f.error) setFichas(f.data ?? []);
+        if (a.error) return;
+        const filas = a.data ?? [];
+        let listas;
+        try { listas = await firmarFotos(supabaseInventario, filas); }
+        catch { listas = filas; } // Conserva las exclusiones aunque Storage no responda.
+        if (vivo && turno === id) setFotos(listas);
+      } catch { /* El catálogo base sigue disponible. */ }
+    };
+    cargar();
+    window.addEventListener("focus", cargar);
+    const timer = setInterval(() => { if (!document.hidden) cargar(); }, 12 * 60 * 1000);
+    return () => { vivo = false; clearInterval(timer); window.removeEventListener("focus", cargar); };
+  }, []);
+  const productos = useMemo(() => {
+    if (!supabaseInventario) return estado.productos;
+    const catalogo = aplicarFichas(estado.productos, fichas, fotos, ETAPAS, PLANTAS[0], PLANTAS);
+    return aplicarPrecios(catalogo, tarifas ?? new Map(), tarifas !== null);
+  }, [estado.productos, tarifas, fichas, fotos]);
 
   // Inventario que capturan los administradores (tabla "inventario")
   useEffect(() => {

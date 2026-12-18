@@ -104,3 +104,31 @@ configurado en otra base, no recalcula las líneas con tarifas administradas:
 esas solicitudes usan el flujo de cotización por WhatsApp, sin registrar un
 pedido legado con un importe distinto. La confirmación comercial sigue en
 WhatsApp; la interfaz no procesa un cobro.
+
+### Plantas y fotos administrables
+
+En **Administración → Plantas y fotos** puedes editar el nombre, nombre
+científico y etiqueta de una planta existente o elegir **Agregar una planta
+nueva…**. Las nuevas aparecen en las tres etapas y en los selectores de precios
+e inventario. El identificador de las plantas existentes no cambia, por lo que
+sus precios, lotes y cantidades permanecen asociados. El alta no crea
+existencias: se registran por separado en Inventario.
+
+Por cada etapa se pueden subir JPG, PNG o WebP de hasta 8 MB; el navegador
+reprocesa la imagen como WebP, sin los metadatos del original. **Quitar** oculta
+la foto del catálogo y la galería sin borrar el archivo; **Volver a mostrar**
+revierte ese cambio. Las subidas usan un bucket privado. Al ocultar una subida
+no pueden emitirse nuevos enlaces públicos; enlaces previamente firmados
+pueden funcionar hasta 15 minutos. Las fotos incluidas en el sitio tienen una
+URL estática preexistente y ocultarlas no elimina esa URL. No subir imágenes
+con datos personales o ajenos al catálogo.
+
+Antes de publicar, aplicar una vez en Supabase de pruebas
+`supabase/fichas-fotos-catalogo.sql` después de configurar el inventario seguro.
+Confirmar con visitante, usuario autenticado sin permisos y administrador
+que no hay políticas amplias de Storage que amplíen estos permisos. Verificar
+alta, edición sin cambio de identificador, subida y retirada/restauración en
+tarjeta y galería desde una pestaña nueva. Los archivos huérfanos de una
+subida sin ficha quedan privados y requieren revisión operativa. Respaldar las
+tablas y el bucket por separado para recuperarlos. No tocar inventario,
+catálogo publicado ni datos reales para probar este cambio.

@@ -1,35 +1,30 @@
 import { useEffect, useMemo, useState } from "react";
 import { motion, AnimatePresence, LayoutGroup } from "motion/react";
-import { ETAPAS, PLANTAS_BASE } from "../data/plantas";
+import { ETAPAS } from "../data/plantas";
+import { useCatalogo } from "../context/Catalogo";
+import { urlFoto } from "../lib/fichas-catalogo.mjs";
 import { Icono, Kicker, Titulo, cx } from "./ui";
-
-// Fotos reales del laboratorio, agrupadas por planta y etapa.
-const FOTOS = PLANTAS_BASE.flatMap((p) =>
-  ETAPAS.flatMap((e) =>
-    Array.from({ length: p.fotos[e.id] || 0 }, (_, k) => ({
-      src: `/img/plantas/${p.slug}-${e.id}-${k + 1}.webp`,
-      planta: p.slug,
-      nombre: p.nombre,
-      etapa: e.id,
-      etapaLabel: e.label,
-    }))
-  )
-);
-
-const conFotos = PLANTAS_BASE.filter((p) => Object.values(p.fotos).some(Boolean));
 
 export default function Galeria() {
   const [etapa, setEtapa] = useState("todas");
   const [planta, setPlanta] = useState("todas");
   const [abierta, setAbierta] = useState(null);
 
+  const { productos } = useCatalogo();
+  const FOTOS = useMemo(() => productos.flatMap((p) => (p.fotos ?? []).map((src) => ({
+    src: urlFoto(src, import.meta.env.BASE_URL), planta:p.planta, nombre:p.nombre, etapa:p.etapa,
+    etapaLabel: ETAPAS.find((e) => e.id === p.etapa)?.label ?? p.etapa,
+  }))), [productos]);
+  const conFotos = useMemo(() => [...new Map(FOTOS.map((f) => [f.planta, {slug:f.planta,nombre:f.nombre}])).values()], [FOTOS]);
+
   const lista = useMemo(
     () => FOTOS.filter((f) => (etapa === "todas" || f.etapa === etapa) && (planta === "todas" || f.planta === planta)),
-    [etapa, planta]
+    [etapa, planta, FOTOS]
   );
 
   useEffect(() => {
     if (abierta === null) return;
+    if (!lista.length || abierta >= lista.length) { setAbierta(null); return; }
     const tecla = (e) => {
       if (e.key === "Escape") setAbierta(null);
       if (e.key === "ArrowRight") setAbierta((i) => (i + 1) % lista.length);
