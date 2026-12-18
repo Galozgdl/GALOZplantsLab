@@ -13,7 +13,8 @@ export async function enviarPedido(datos, lineas, zona) {
   let folio = null;
   let total = t.total;
 
-  if (supabase && esUuid(zona.id)) {
+  // El RPC legado recalcula en otra BD; no mezclar sus totales con tarifas del inventario.
+  if (supabase && esUuid(zona.id) && !lineas.some(({ p }) => p.precioGestionado)) {
     const { data, error } = await supabase.rpc("crear_pedido", {
       p_nombre: datos.nombre,
       p_telefono: datos.telefono,

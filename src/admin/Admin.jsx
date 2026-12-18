@@ -4,6 +4,7 @@ import { camposAdmin, cambiosInventario } from "../lib/inventario-seguro.js";
 import { ETAPAS, PLANTAS_BASE } from "../data/plantas";
 import { ESTADOS } from "../data/inventario";
 import { Boton } from "../components/ui";
+import Precios from "./Precios";
 
 // Panel de inventario. Solo entran los correos de Google dados de alta en la tabla "admins".
 
@@ -183,6 +184,8 @@ function Inventario({ correo, salir }) {
         </div>
         <input value={filtro} onChange={(e) => setFiltro(e.target.value)} placeholder="Buscar planta…" className={`${sel} w-56`} />
       </div>
+
+      <Precios />
 
       <form onSubmit={agregar} className="mt-8 grid gap-3 rounded-2xl border border-selva/10 bg-white/70 p-4 sm:grid-cols-[2fr_1fr_1fr_90px_auto] sm:items-end">
         <label className="text-xs font-semibold text-selva">

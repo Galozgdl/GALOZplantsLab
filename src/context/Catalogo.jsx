@@ -1,9 +1,11 @@
-import { createContext, useContext, useEffect, useState } from "react";
+import { createContext, useContext, useEffect, useMemo, useState } from "react";
 import { supabase, supabaseInventario } from "../lib/supabase";
 import { camposPublicos } from "../lib/inventario-seguro.js";
 import { PLANTAS, PLANTAS_BASE } from "../data/plantas";
 import { ZONAS } from "../data/zonas";
 import { INVENTARIO_INICIAL } from "../data/inventario";
+
+import { aplicarPrecios, camposPrecios, indexarPrecios, tablaPrecios } from "../lib/precios-catalogo.mjs";
 
 const Ctx = createContext(null);
 const num = (o, campos) => ({ ...o, ...Object.fromEntries(campos.map((c) => [c, Number(o[c]) || 0])) });
@@ -19,6 +21,28 @@ const conIlustracion = (d) => {
 export function CatalogoProvider({ children }) {
   const [estado, setEstado] = useState({ productos: PLANTAS, zonas: ZONAS, fuente: "local" });
   const [inventario, setInventario] = useState(supabaseInventario ? [] : INVENTARIO_INICIAL);
+
+  const [tarifas, setTarifas] = useState(null);
+  useEffect(() => {
+    if (!supabaseInventario) return;
+    let vigente = true;
+    let secuencia = 0;
+    const consultar = async () => {
+      const turno = ++secuencia;
+      try {
+        const { data, error } = await supabaseInventario.from(tablaPrecios).select(camposPrecios);
+        if (vigente && turno === secuencia) setTarifas(!error && Array.isArray(data) ? indexarPrecios(data) : null);
+      } catch {
+        if (vigente && turno === secuencia) setTarifas(null);
+      }
+    };
+    consultar();
+    window.addEventListener("focus", consultar);
+    return () => { vigente = false; window.removeEventListener("focus", consultar); };
+  }, []);
+  const productos = useMemo(() => supabaseInventario
+    ? aplicarPrecios(estado.productos, tarifas ?? new Map(), tarifas !== null)
+    : estado.productos, [estado.productos, tarifas]);
 
   // Inventario que capturan los administradores (tabla "inventario")
   useEffect(() => {
@@ -62,7 +86,7 @@ export function CatalogoProvider({ children }) {
     };
   }, []);
 
-  return <Ctx.Provider value={{ ...estado, inventario }}>{children}</Ctx.Provider>;
+  return <Ctx.Provider value={{ ...estado, productos, inventario }}>{children}</Ctx.Provider>;
 }
 
 export const useCatalogo = () => useContext(Ctx);

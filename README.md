@@ -79,3 +79,28 @@ Seguridad: lectura pública del inventario; insertar, editar y borrar solo para 
 ## Contacto del negocio
 
 WhatsApp de pedidos 33 1039 5341 · Instagram y Facebook @GalozPlantsLab (ver `src/config.js`).
+
+### Precios por etapa
+
+En administración, abre **Precios por etapa** y selecciona una planta. Cada etapa
+tiene su importe unitario en MXN; guardar vacío muestra **Cotizar**. No modifica
+el estado, la cantidad ni los lotes. Solo los administradores ya autorizados
+pueden escribir; el escaparate solo lee planta, etapa y precio. Un importe
+administrado no hereda un descuento por mayoreo anterior.
+
+En una base de pruebas con permisos equivalentes, ejecutar una sola vez
+`supabase/precios-catalogo.sql` **después** de configurar el inventario y la
+función `public.es_admin()`. No reejecutar el archivo de semilla ni copiar el
+inventario. Comprobar lectura visitante, escritura admin, rechazo no-admin,
+guardado vacío y aislamiento por planta/etapa. Luego compilar y probar con base
+Vite `/GalozPlantsLab/` y las variables públicas `VITE_GALOZ_INVENTARIO_*`.
+No activar en producción hasta autorizar el despliegue, respaldar el sitio
+y verificar la migración; revertir el bundle conserva los precios en la tabla.
+
+La tarifa actualizada se usa en catálogo, carrito y texto de WhatsApp al volver
+al catálogo o recargarlo. Si no se puede leer la tabla de tarifas, se muestra
+Cotizar para no usar importes desactualizados. El RPC legado de pedidos, si está
+configurado en otra base, no recalcula las líneas con tarifas administradas:
+esas solicitudes usan el flujo de cotización por WhatsApp, sin registrar un
+pedido legado con un importe distinto. La confirmación comercial sigue en
+WhatsApp; la interfaz no procesa un cobro.

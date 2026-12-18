@@ -134,7 +134,7 @@ export function Tarjeta({ p }) {
         <div className="mt-auto flex items-end justify-between gap-3 pt-5">
           <div>
             <p className={cx("font-display leading-none font-bold text-selva", tienePrecio(p) ? "text-3xl" : "text-2xl")}>{textoPrecio(precioUnitario(p, qty || 1))}</p>
-            {tienePrecio(p) && p.mayoreo_min > 0 && p.precio_mayoreo < p.precio && (
+            {tienePrecio(p) && p.mayoreo_min > 0 && p.precio_mayoreo != null && p.precio_mayoreo < p.precio && (
               <p className={cx("mt-1 text-[11px]", mayoreo ? "font-semibold text-terracota" : "text-musgo")}>
                 {mayoreo ? "🌿 ¡Precio mayoreo!" : `${mxn(p.precio_mayoreo)} desde ${p.mayoreo_min} pzs`}
               </p>

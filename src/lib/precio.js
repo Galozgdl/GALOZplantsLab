@@ -1,5 +1,5 @@
 export const mxn = (n) =>
-  new Intl.NumberFormat("es-MX", { style: "currency", currency: "MXN", maximumFractionDigits: 0 }).format(n || 0);
+  new Intl.NumberFormat("es-MX", { style: "currency", currency: "MXN", minimumFractionDigits: Number.isInteger(n) ? 0 : 2, maximumFractionDigits: 2 }).format(n || 0);
 
 // Un precio null o vacío significa "por definir".
 export const tienePrecio = (p) => p.precio !== null && p.precio !== undefined && p.precio !== "" && !Number.isNaN(Number(p.precio));
