@@ -69,7 +69,7 @@ export default function Carrito() {
 
             {lineas.length === 0 ? (
               <div className="flex flex-1 flex-col items-center justify-center gap-3 px-6 text-center">
-                <img src="/brand/galoz-monograma.svg" alt="" className="size-20 opacity-70" />
+                <img src={`${import.meta.env.BASE_URL}brand/galoz-monograma.svg`} alt="" className="size-20 opacity-70" />
                 <p className="font-display text-2xl text-selva">Tu pedido está vacío</p>
                 <p className="text-musgo">Agrega unas plantas para empezar.</p>
                 <Boton className="mt-3" onClick={() => ir("catalogo")}>

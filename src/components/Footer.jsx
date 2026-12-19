@@ -7,7 +7,7 @@ export default function Footer() {
     <footer className="bg-selva pt-20 pb-28 text-papel">
       <div className="mx-auto grid max-w-6xl gap-12 px-5 md:grid-cols-[1.3fr_1fr_1fr]">
         <div>
-          <img src="/brand/galoz-monograma.svg" alt="" className="size-16" />
+          <img src={`${import.meta.env.BASE_URL}brand/galoz-monograma.svg`} alt="" className="size-16" />
           <p className="mt-4 font-display text-4xl font-semibold">GALOZ</p>
           <p className="text-[10px] font-semibold tracking-[0.3em] text-terracota-claro uppercase">Plants Lab</p>
           <p className="mt-4 max-w-sm text-papel/70">{SITIO.lema}</p>

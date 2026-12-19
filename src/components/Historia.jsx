@@ -91,7 +91,7 @@ function Cargador({ listo }) {
         >
           <div className="flex flex-col items-center">
             <motion.img
-              src="/brand/galoz-monograma.svg"
+              src={`${import.meta.env.BASE_URL}brand/galoz-monograma.svg`}
               alt=""
               initial={{ scale: 0.6, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
@@ -307,7 +307,7 @@ export default function Historia() {
           </motion.p>
           {/* Logo oficial, sin alterar */}
           <motion.img
-            src="/brand/galoz-logo-oficial.png"
+            src={`${import.meta.env.BASE_URL}brand/galoz-logo-oficial.png`}
             alt="GALOZ Plants Lab"
             initial={{ opacity: 0, scale: 0.94 }}
             animate={listo ? { opacity: 1, scale: 1 } : {}}

@@ -2,6 +2,12 @@
 
 Entradas de la más reciente a la más antigua. Cada entrada: fecha, alcance, archivos, pruebas reales, commit/estado de Git, estado de producción y siguiente paso.
 
+## Menú y acceso a Administración · 19 de diciembre de 2026 (Guadalajara)
+
+El encabezado se mantiene visible al desplazarse. En pantallas estrechas, el menú abre con fondo papel, se ajusta a la altura disponible y se cierra al elegir sección o con Escape. El botón Administración entra al panel existente, sin modificar Google ni los permisos. El monograma y el logo oficial conservan su diseño: las rutas ahora respetan la base de despliegue, incluso bajo `/GalozPlantsLab/`.
+
+Archivos: `src/components/Header.jsx`, `Carrito.jsx`, `Footer.jsx`, `Historia.jsx` y `src/index.css`. Pasaron 19 pruebas, compilación Vite y navegación en Chrome a 320×600, 676×650, 676×375 y 1440×900 con configuración local ficticia: logos cargados, menú sin desbordamiento, enlaces funcionales y llegada a «Entrar con Google». No se inició sesión en Google ni se tocaron permisos, inventario o cPanel. Base de trabajo: `839ede2`; solo dev. Antes de publicar el candidato completo sigue pendiente la aprobación de la migración de archivo reversible de fichas.
+
 ## Revalidación de cotizaciones abiertas · 18 de diciembre de 2026 (Guadalajara)
 
 En dev, al retirar una planta cambia el carrito en tiempo real: una cotización abierta no permite continuar si ya no hay plantas/zona, no se alcanza el mínimo o cambió lo que el cliente revisó. El cliente puede volver al carrito sin perder los datos del formulario. Se mantiene «Cotizar» para precios desconocidos. No cambia la migración de fichas, el flujo de WhatsApp ni los datos de producción. Validación local: 19 pruebas, compilación Vite y navegador con retiro de una y de ambas plantas, bloqueo de salida y retorno al formulario con los datos intactos. No se envió ninguna cotización.

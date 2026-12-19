@@ -28,6 +28,7 @@
 }
 
 /* Textura de papel herbario, como el fondo del logo */
+.grain { overflow-x: clip; }
 .grain::before {
   content: "";
   position: fixed;
