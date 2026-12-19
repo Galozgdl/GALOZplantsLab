@@ -2,6 +2,12 @@
 
 Entradas de la más reciente a la más antigua. Cada entrada: fecha, alcance, archivos, pruebas reales, commit/estado de Git, estado de producción y siguiente paso.
 
+## Publicación verificada · 19 de diciembre de 2026 (Guadalajara)
+
+GoDaddy sirve el paquete del commit `21ef647`: menú adaptable, logos, botón Administración, editor de una ficha por vez con Agregar/Editar/Eliminar (retiro reversible), y revisión de cotizaciones abiertas. [Validación del paquete](https://github.com/Galozgdl/GALOZplantsLab/actions/runs/50517753224). La migración aprobada `archivar_fichas_catalogo` se verificó antes de activar: columna booleana no nula, regla de acceso a fotos actualizada, 25 filas de inventario y 2 administradores. No se borraron filas ni archivos.
+
+Se respaldó el sitio y se conservó el `.htaccess` de GoDaddy. HTTPS sirvió `assets/index-obq7mzu8.js` en catálogo y `/admin`; SHA-256 `0daa6c970825711089434baccec0fb9df550f2f4e2a68405c4fa7c8c7846c9e6` verificado. En navegador se comprobó la carga de ambos logos, el menú desplegable a 390×720, el enlace al panel autenticado y sus botones Agregar planta, Editar, Eliminar y Cancelar; no se guardó ni retiró ninguna ficha real durante la prueba. El control de una ficha a la vez no cubre el formulario independiente de existencias.
+
 ## Menú y acceso a Administración · 19 de diciembre de 2026 (Guadalajara)
 
 El encabezado se mantiene visible al desplazarse. En pantallas estrechas, el menú abre con fondo papel, se ajusta a la altura disponible y se cierra al elegir sección o con Escape. El botón Administración entra al panel existente, sin modificar Google ni los permisos. El monograma y el logo oficial conservan su diseño: las rutas ahora respetan la base de despliegue, incluso bajo `/GalozPlantsLab/`.
