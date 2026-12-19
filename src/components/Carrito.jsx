@@ -2,6 +2,7 @@ import { motion, AnimatePresence } from "motion/react";
 import { useCarrito } from "../context/Carrito";
 import { useCatalogo } from "../context/Catalogo";
 import { esMayoreo, importe, mxn, precioUnitario, textoPrecio, totales } from "../lib/precio";
+import { impedimentoCotizacion } from "../lib/revisar-cotizacion.js";
 import { ETAPAS } from "../data/plantas";
 import Ilustracion from "./Ilustracion";
 import { Boton, Icono, cx } from "./ui";
@@ -31,7 +32,7 @@ export function BotonFlotante() {
 }
 
 export default function Carrito() {
-  const { lineas, setQty, zona, setZonaId, abierto, setAbierto, setCheckout, vaciar } = useCarrito();
+  const { lineas, setQty, zona, setZonaId, abierto, setAbierto, abrirCheckout, vaciar } = useCarrito();
   const { zonas } = useCatalogo();
   const t = totales(lineas, zona);
   const ir = (id) => {
@@ -157,11 +158,8 @@ export default function Carrito() {
                   )}
                   <Boton
                     className="mt-4 w-full"
-                    disabled={!zona || t.faltaMinimo > 0}
-                    onClick={() => {
-                      setAbierto(false);
-                      setCheckout(true);
-                    }}
+                    disabled={Boolean(impedimentoCotizacion(lineas, zona))}
+                    onClick={abrirCheckout}
                   >
                     Continuar
                   </Boton>

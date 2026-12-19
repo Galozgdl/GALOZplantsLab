@@ -2,6 +2,10 @@
 
 Entradas de la más reciente a la más antigua. Cada entrada: fecha, alcance, archivos, pruebas reales, commit/estado de Git, estado de producción y siguiente paso.
 
+## Revalidación de cotizaciones abiertas · 18 de diciembre de 2026 (Guadalajara)
+
+En dev, al retirar una planta cambia el carrito en tiempo real: una cotización abierta no permite continuar si ya no hay plantas/zona, no se alcanza el mínimo o cambió lo que el cliente revisó. El cliente puede volver al carrito sin perder los datos del formulario. Se mantiene «Cotizar» para precios desconocidos. No cambia la migración de fichas, el flujo de WhatsApp ni los datos de producción. Validación local: 19 pruebas, compilación Vite y navegador con retiro de una y de ambas plantas, bloqueo de salida y retorno al formulario con los datos intactos. No se envió ninguna cotización.
+
 ## Agregar, editar y eliminar una ficha a la vez · 18 de diciembre de 2026 (Guadalajara)
 
 En dev: formulario por acción, protección contra doble envío y regreso a la lista al guardar. Eliminar retira del catálogo/galería con confirmación y permite restaurar sin borrar existencias, precios ni archivos. La migración `supabase/archivar-fichas-catalogo.sql` debe ir antes del frontend. No usar una versión web que ignore fichas retiradas para revertir una vez que existan: podría volver a mostrar plantas y fotos retiradas. Pruebas antes de publicar: 16 de Node; migración y permisos en Postgres desechable; flujo de alta con doble clic, edición, cancelación, retiro y restauración en navegador con datos ficticios; revisión a 390 px. No modificar ni borrar filas de producción como parte de una prueba.

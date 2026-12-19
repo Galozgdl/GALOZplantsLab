@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { useCatalogo } from "./Catalogo";
+import { firmaCotizacion } from "../lib/revisar-cotizacion.js";
 
 const Ctx = createContext(null);
 const KEY = "galoz.carrito.v1";
@@ -20,6 +21,7 @@ export function CarritoProvider({ children }) {
   const [zonaId, setZonaId] = useState(null);
   const [abierto, setAbierto] = useState(false);
   const [checkout, setCheckout] = useState(false);
+  const [firmaRevisada, setFirmaRevisada] = useState(null);
 
   useEffect(() => {
     try {
@@ -55,10 +57,15 @@ export function CarritoProvider({ children }) {
   const zona = zonas.find((z) => z.id === zonaId) || null;
   const piezas = lineas.reduce((s, l) => s + l.qty, 0);
   const vaciar = () => setItems({});
+  const abrirCheckout = () => {
+    setFirmaRevisada(firmaCotizacion(lineas, zona));
+    setAbierto(false);
+    setCheckout(true);
+  };
 
   return (
     <Ctx.Provider
-      value={{ items, lineas, piezas, setQty, agregar, vaciar, zona, setZonaId, abierto, setAbierto, checkout, setCheckout }}
+      value={{ items, lineas, piezas, setQty, agregar, vaciar, zona, setZonaId, abierto, setAbierto, checkout, setCheckout, abrirCheckout, firmaRevisada }}
     >
       {children}
     </Ctx.Provider>

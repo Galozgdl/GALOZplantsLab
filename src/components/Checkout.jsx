@@ -2,6 +2,7 @@ import { useState } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import confetti from "canvas-confetti";
 import { useCarrito } from "../context/Carrito";
+import { revisarCotizacion } from "../lib/revisar-cotizacion.js";
 import { enviarPedido } from "../lib/pedido";
 import { mxn, totales } from "../lib/precio";
 import { SITIO } from "../config";
@@ -44,11 +45,18 @@ function validar(d) {
 }
 
 export default function Checkout() {
-  const { lineas, zona, checkout, setCheckout, vaciar } = useCarrito();
+  const { lineas, zona, checkout, setCheckout, setAbierto, firmaRevisada, vaciar } = useCarrito();
   const [datos, setDatos] = useState(VACIO);
   const [estado, setEstado] = useState({ enviando: false, error: null, listo: null });
   const [errores, setErrores] = useState({});
   const t = totales(lineas, zona);
+  const bloqueo = revisarCotizacion(lineas, zona, firmaRevisada);
+  const avisoCarrito = {
+    "sin-plantas": "Ya no hay plantas en tu cotización.",
+    "sin-zona": "Vuelve a elegir tu zona de entrega.",
+    "debajo-del-minimo": zona ? `Tu cotización ya no alcanza el mínimo de ${mxn(zona.minimo)} para ${zona.nombre}.` : "",
+    cambio: "Tu cotización cambió. Revisa las plantas, precios y envío antes de continuar.",
+  }[bloqueo];
   const set = (k) => (e) => {
     setDatos((d) => ({ ...d, [k]: e.target.value }));
     setErrores((x) => ({ ...x, [k]: undefined }));
@@ -63,6 +71,7 @@ export default function Checkout() {
 
   const enviar = async (e) => {
     e.preventDefault();
+    if (bloqueo || estado.enviando) return;
     const errs = validar(datos);
     setErrores(errs);
     if (Object.keys(errs).length) return setEstado((s) => ({ ...s, error: "Completa todos los campos marcados con * para enviar tu pedido." }));
@@ -166,7 +175,13 @@ export default function Checkout() {
                 </div>
 
                 {estado.error && <p className="rounded-xl bg-terracota/10 px-3 py-2 text-sm text-terracota">{estado.error}</p>}
-                <Boton type="submit" className="w-full" disabled={estado.enviando}>
+                {bloqueo && <div className="rounded-xl bg-terracota/10 p-3">
+                  <p role="alert" className="text-sm text-terracota">{avisoCarrito} Tus datos se conservarán.</p>
+                  <Boton type="button" variante="borde" className="mt-2" onClick={() => { cerrar(); setAbierto(true); }}>
+                    Revisar cotización
+                  </Boton>
+                </div>}
+                <Boton type="submit" className="w-full" disabled={estado.enviando || Boolean(bloqueo)}>
                   <Icono.whatsapp className="size-4" /> {estado.enviando ? "Enviando…" : "Pedir cotización por WhatsApp"}
                 </Boton>
               </form>

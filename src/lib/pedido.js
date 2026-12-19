@@ -1,6 +1,7 @@
 import { supabase } from "./supabase";
 import { SITIO, waLink } from "../config";
 import { importe, mxn, precioUnitario, totales } from "./precio";
+import { impedimentoCotizacion } from "./revisar-cotizacion.js";
 import { ETAPAS } from "../data/plantas";
 
 const etapa = (p) => ETAPAS.find((e) => e.id === p.etapa)?.label || p.etapa || "";
@@ -9,6 +10,7 @@ const esUuid = (s) => /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]
 
 // Guarda el pedido en Supabase (si está configurado) y arma el mensaje de WhatsApp con folio.
 export async function enviarPedido(datos, lineas, zona) {
+  if (impedimentoCotizacion(lineas, zona)) throw new Error("Revisa tu cotización antes de continuar.");
   const t = totales(lineas, zona);
   let folio = null;
   let total = t.total;
