@@ -7,6 +7,8 @@ const mensajes: Record<string, string> = {
   precio_pendiente: "Hay una planta o etapa sin precio confirmado.",
   ficha_retirada: "Una planta ya no está en el catálogo.",
   operador_no_autorizado: "Tu cuenta no tiene permiso para aprobar cobros.",
+  vigencia_clip_no_confirmada: "Clip no confirmó la vigencia. La liga no se mostró y las unidades siguen reservadas para revisión.",
+  fuera_de_horario_de_prueba: "Ya no es posible solicitar la vigencia de prueba antes de medianoche.",
   importe_fuera_de_rango: "El importe está fuera del rango permitido.",
   partidas_invalidas: "Revisa las plantas, etapas y cantidades.",
   transicion_no_permitida: "La cotización ya cambió de estado. Consúltala antes de continuar.",
@@ -55,7 +57,7 @@ Deno.serve(async (req) => {
     // Dominio reservado .invalid: la prueba no genera una liga cobrable.
     const fakeHost = "clip-simulacion.invalid";
     const proveedor = modo === "sandbox"
-      ? clipCheckout({ checkoutHost: "dev-pago.payclip.com", consulta: transporteSandbox({
+      ? clipCheckout({ checkoutHost: "dev-pago.payclip.com", verificarVigencia: true, consulta: transporteSandbox({
           key: env("CLIP_SANDBOX_KEY"), secret: env("CLIP_SANDBOX_SECRET"),
         }) })
       : clipCheckout({ checkoutHost: fakeHost, consulta: async (metodo: string) =>

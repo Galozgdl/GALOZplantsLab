@@ -57,3 +57,31 @@ test("Sandbox rechaza claves live, limita rutas y no sigue redirecciones", async
   await consulta("GET", "/v2/checkout/" + id);
   assert.equal(llamadas,1);
 });
+
+test("No revela un enlace cuando Clip devuelve su vigencia larga predeterminada", async () => {
+  const hora = Date.parse("2026-12-20T19:00:00Z");
+  const c = { id, total_centavos: 35105 };
+  const p = clipCheckout({ checkoutHost: host, reloj: () => hora, verificarVigencia:true, consulta: async (metodo, ruta, body) => {
+    if (metodo === "POST") {
+      assert.equal(body.expires_at, "2026-12-20T19:20:00.000Z");
+      assert.deepEqual(body.payment_method_types, ["credit", "debit"]);
+      return { payment_request_id:id, payment_request_url:`https://${host}/${id}`, status:"CHECKOUT_CREATED" };
+    }
+    return { payment_request_id:id, currency:"MXN", amount:351.05, status:"CHECKOUT_CREATED", expires_at:"2026-12-23T19:00:00.000Z" };
+  }});
+  const estados = [];
+  await assert.rejects(generarEnlace({ id, operador:id, proveedor:p, transicion: async (args) => {
+    estados.push(args); return c;
+  }}), /vigencia_clip_no_confirmada/);
+  assert.equal(estados.length,2); assert.equal(estados[1].p_evento,"revision"); assert.equal(estados[1].p_clip_id,id);
+});
+
+test("Bloquea vigencia que cruza medianoche CDMX y pago sin recibo", async () => {
+  const p = clipCheckout({ checkoutHost:host, verificarVigencia:true, reloj:() => Date.parse("2026-12-21T05:45:00Z"),
+    consulta: async (metodo) => {
+      assert.equal(metodo,"GET");
+      return { status:"CHECKOUT_COMPLETED", currency:"MXN", amount:351.05, payment_request_id:id };
+    } });
+  await assert.rejects(p.crear({ id, total_centavos:35105 }), /fuera_de_horario/);
+  await assert.rejects(p.verificar(id,35105), /recibo_clip_no_confirmado/);
+});

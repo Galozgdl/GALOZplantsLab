@@ -154,7 +154,8 @@ begin
     c.clip_id := p_clip_id;
     c.clip_url := p_clip_url;
   elsif p_evento='revision' and c.estado='creando' then
-    siguiente := 'revision'; -- Conserva las unidades si la solicitud pudo haber llegado a Clip.
+    siguiente := 'revision';
+    c.clip_id := coalesce(p_clip_id,c.clip_id); -- Conserva las unidades si la solicitud pudo haber llegado a Clip.
   elsif p_evento='cancelar_sin_enlace' and c.estado='reservada' then
     siguiente := 'cancelada';
     for lote in select r.lote,r.unidades from galoz_cobros.partidas r where r.cotizacion=p_id order by r.lote loop
