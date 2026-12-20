@@ -124,7 +124,7 @@ export default function Admin() {
   return (
     <Marco>
       <Inventario correo={sesion.user.email} salir={salir} />
-      {import.meta.env.VITE_GALOZ_CLIP_PILOTO === "simulacion" && <ClipPiloto supabase={supabase} />}
+      {["simulacion", "sandbox"].includes(import.meta.env.VITE_GALOZ_CLIP_PILOTO) && <ClipPiloto supabase={supabase} />}
     </Marco>
   );
 }

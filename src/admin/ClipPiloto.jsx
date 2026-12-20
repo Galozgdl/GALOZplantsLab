@@ -1,6 +1,7 @@
 import { useRef, useState } from "react";
 import { Boton } from "../components/ui";
 
+const sandbox = import.meta.env.VITE_GALOZ_CLIP_PILOTO === "sandbox";
 const nueva = () => ({ planta: "", etapa: "in-vitro", cantidad: "1" });
 const moneda = (n) => new Intl.NumberFormat("es-MX", { style: "currency", currency: "MXN" }).format(n / 100);
 const campo = "block w-full rounded-lg border border-selva/20 bg-white p-2 text-sm";
@@ -118,7 +119,10 @@ export default function ClipPiloto({ supabase }) {
           <Boton type="button" disabled={ocupado} onClick={() => accion("enlace")}>Generar enlace Clip de prueba</Boton>
           <Boton type="button" variante="borde" disabled={ocupado} onClick={() => accion("cancelar")}>Cancelar y liberar</Boton>
         </>}
-        {cotizacion?.estado === "enlace" && <Boton type="button" disabled={ocupado} onClick={() => accion("simular_pago")}>Simular confirmación de Clip</Boton>}
+        {cotizacion?.estado === "enlace" && (sandbox ? <>
+          {cotizacion.url?.startsWith("https://dev-pago.payclip.com/") && <Boton as="a" href={cotizacion.url} target="_blank" rel="noopener noreferrer">Pagar con Clip (pruebas)</Boton>}
+          <Boton type="button" disabled={ocupado} onClick={() => accion("verificar_pago")}>Verificar pago de prueba</Boton>
+        </> : <Boton type="button" disabled={ocupado} onClick={() => accion("simular_pago")}>Simular confirmación de Clip</Boton>)}
         {!cotizacion && !control.current.solicitud && <Boton type="button" variante="borde" disabled={ocupado} onClick={limpiar}>Volver</Boton>}
         {(cotizacion?.estado === "pagada" || cotizacion?.estado === "cancelada") && <Boton type="button" variante="borde" disabled={ocupado} onClick={limpiar}>Nueva cotización</Boton>}
       </div>

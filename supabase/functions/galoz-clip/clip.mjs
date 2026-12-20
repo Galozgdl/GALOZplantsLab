@@ -43,3 +43,23 @@ export async function generarEnlace({ transicion, proveedor, id, operador }) {
     throw error;
   }
 }
+
+export function transporteSandbox({ key, secret, enviar = fetch }) {
+  if (!/^test_[A-Za-z0-9_-]+$/.test(key ?? "") || !/^[\x21-\x7e]+$/.test(secret ?? "")) {
+    throw Error("credenciales_sandbox_requeridas");
+  }
+  const authorization = "Basic " + btoa(`${key}:${secret}`);
+  return async (metodo, ruta, datos) => {
+    if (!(metodo === "POST" && ruta === "/v2/checkout") &&
+        !(metodo === "GET" && ruta.startsWith("/v2/checkout/") && uuid.test(ruta.slice(13)))) {
+      throw Error("ruta_clip_no_permitida");
+    }
+    const r = await enviar("https://api.payclip.com" + ruta, {
+      method: metodo, redirect: "error", signal: AbortSignal.timeout(12000),
+      headers: { authorization, "Content-Type": "application/json", Accept: "application/json" },
+      body: datos ? JSON.stringify(datos) : undefined,
+    });
+    if (!r.ok) throw Error("respuesta_clip_no_verificada");
+    return r.json();
+  };
+}

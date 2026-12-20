@@ -146,7 +146,7 @@ begin
     (p_operador is distinct from c.operador or not exists(select 1 from galoz_cobros.operadores where usuario=p_operador))
     then raise exception 'operador_no_autorizado'; end if;
   if p_evento='consultar' then
-    return jsonb_build_object('id',c.id,'total_centavos',c.total,'estado',c.estado,'url',c.clip_url);
+    return jsonb_build_object('id',c.id,'total_centavos',c.total,'estado',c.estado,'url',c.clip_url,'clip_id',c.clip_id);
   elsif p_evento='crear' and c.estado='reservada' then
     siguiente := 'creando';
   elsif p_evento='enlace' and c.estado='creando' and p_clip_id is not null and p_clip_url like 'https://%' then

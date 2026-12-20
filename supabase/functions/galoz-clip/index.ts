@@ -1,6 +1,6 @@
-// Piloto de extremo a extremo con proveedor simulado; sin salida a Clip.
+// Piloto de extremo a extremo: simulación o Sandbox con claves test_.
 // No desplegar en el proyecto de producción. Sin la bandera exacta no atiende.
-import { clipCheckout, generarEnlace } from "./clip.mjs";
+import { clipCheckout, generarEnlace, transporteSandbox } from "./clip.mjs";
 const env = (key: string) => Deno.env.get(key);
 const mensajes: Record<string, string> = {
   inventario_insuficiente: "No hay unidades disponibles para todas las partidas.",
@@ -12,9 +12,11 @@ const mensajes: Record<string, string> = {
   transicion_no_permitida: "La cotización ya cambió de estado. Consúltala antes de continuar.",
 };
 Deno.serve(async (req) => {
-  if (env("GALOZ_CLIP_MODE") !== "simulacion" || !env("GALOZ_CLIP_ORIGIN") ||
-      env("SUPABASE_URL") === env("GALOZ_CLIP_PRODUCTION_DB") ||
-      !env("GALOZ_CLIP_PRODUCTION_DB")) return new Response(null, { status: 404 });
+  const modo = env("GALOZ_CLIP_MODE");
+  const baseQa = env("GALOZ_CLIP_QA_DB");
+  const esProduccion = (env("SUPABASE_URL") ?? "").includes("ydkjujgvbfogewpubdip");
+  if (!["simulacion", "sandbox"].includes(modo ?? "") || !env("GALOZ_CLIP_ORIGIN") ||
+      !baseQa || baseQa !== env("SUPABASE_URL") || esProduccion) return new Response(null, { status: 404 });
   const origin = env("GALOZ_CLIP_ORIGIN")!;
   const headers = {
     "Access-Control-Allow-Origin": origin, "Vary": "Origin", "Cache-Control": "no-store",
@@ -52,15 +54,21 @@ Deno.serve(async (req) => {
     if (action === "cancelar") return json(await transicion({ p_id: id, p_operador: operador, p_evento: "cancelar_sin_enlace" }));
     // Dominio reservado .invalid: la prueba no genera una liga cobrable.
     const fakeHost = "clip-simulacion.invalid";
-    const proveedor = clipCheckout({ checkoutHost: fakeHost, consulta: async (metodo: string) =>
+    const proveedor = modo === "sandbox"
+      ? clipCheckout({ checkoutHost: "dev-pago.payclip.com", consulta: transporteSandbox({
+          key: env("CLIP_SANDBOX_KEY"), secret: env("CLIP_SANDBOX_SECRET"),
+        }) })
+      : clipCheckout({ checkoutHost: fakeHost, consulta: async (metodo: string) =>
       metodo === "POST"
         ? { payment_request_id: id, payment_request_url: `https://${fakeHost}/${id}`, status: "CHECKOUT_CREATED" }
         : { payment_request_id: id, amount: c.total_centavos / 100, currency: "MXN", status: "CHECKOUT_COMPLETED" },
     });
     if (action === "enlace") return json(await generarEnlace({ transicion, proveedor, id, operador }));
-    if (action === "simular_pago" && c.url === `https://${fakeHost}/${id}`) {
-      const pago = await proveedor.verificar(id, c.total_centavos);
+    if ((action === "simular_pago" && modo === "simulacion" && c.url === `https://${fakeHost}/${id}`) ||
+        (action === "verificar_pago" && modo === "sandbox" && c.clip_id && c.url?.startsWith("https://dev-pago.payclip.com/"))) {
+      const pago = await proveedor.verificar(c.clip_id, c.total_centavos);
       if (pago) return json(await transicion({ p_id: id, p_evento: "cobro_verificado", p_clip_id: pago.id, p_centavos: pago.total, p_moneda: pago.moneda }));
+      return json(c); // Pendiente: no se toca la reserva.
     }
     return json({ mensaje: "Acción no disponible." }, 400);
   } catch (error) {

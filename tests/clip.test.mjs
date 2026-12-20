@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { centavos, clipCheckout, generarEnlace } from "../supabase/functions/galoz-clip/clip.mjs";
+import { centavos, clipCheckout, generarEnlace, transporteSandbox } from "../supabase/functions/galoz-clip/clip.mjs";
 const id = "12345678-1234-4234-9234-123456789012", host = "dev-pago.payclip.com";
 test("Convierte centavos exactos, rechaza moneda ambigua y redondeo de origen", () => {
   assert.equal(centavos("351.05"), 35105);
@@ -43,4 +43,17 @@ test("No abre enlaces sin reserva y el fallo ambiguo conserva la reserva", async
   } }), /red/);
   assert.deepEqual(eventos, ["crear", "revision"]);
   assert.equal(llamadas, 1);
+});
+
+test("Sandbox rechaza claves live, limita rutas y no sigue redirecciones", async () => {
+  let llamadas = 0;
+  assert.throws(() => transporteSandbox({ key: "live_key", secret:"secreto-ficticio" }), /sandbox_requeridas/);
+  const consulta = transporteSandbox({ key:"test_abc", secret:"ficticio", enviar: async (url, opciones) => {
+    llamadas++; assert.equal(url, "https://api.payclip.com/v2/checkout/" + id);
+    assert.equal(opciones.redirect, "error"); assert.equal(opciones.method, "GET");
+    return { ok: true, json: async () => ({}) };
+  } });
+  await assert.rejects(consulta("GET", "/v2/checkout/otra-ruta"), /ruta_clip_no_permitida/);
+  await consulta("GET", "/v2/checkout/" + id);
+  assert.equal(llamadas,1);
 });
