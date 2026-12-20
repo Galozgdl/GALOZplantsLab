@@ -1,0 +1,24 @@
+name: Clip QA
+on:
+  push:
+    branches: [dev]
+    paths: ['supabase/piloto-clip.sql', 'supabase/functions/galoz-clip/**', 'tests/clip*', '.github/workflows/clip-qa.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  reservas:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: local_ci_only
+          POSTGRES_DB: clip_qa
+        ports: ['5432:5432']
+        options: --health-cmd "pg_isready -U postgres -d clip_qa" --health-interval 4s --health-timeout 4s --health-retries 10
+    env:
+      CLIP_QA_DSN: postgresql://postgres:local_ci_only@localhost:5432/clip_qa
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash tests/clip-db.sh

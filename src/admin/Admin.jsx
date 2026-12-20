@@ -6,6 +6,7 @@ import { ESTADOS } from "../data/inventario";
 import { Boton } from "../components/ui";
 import Precios from "./Precios";
 import Fichas from "./Fichas";
+import ClipPiloto from "./ClipPiloto";
 import { camposFichas, filasFotosCompletas, plantasAdministrables, tablaFichas } from "../lib/fichas-catalogo.mjs";
 
 // Panel de inventario. Solo entran los correos de Google dados de alta en la tabla "admins".
@@ -123,6 +124,7 @@ export default function Admin() {
   return (
     <Marco>
       <Inventario correo={sesion.user.email} salir={salir} />
+      {import.meta.env.VITE_GALOZ_CLIP_PILOTO === "simulacion" && <ClipPiloto supabase={supabase} />}
     </Marco>
   );
 }
@@ -298,3 +300,4 @@ function Inventario({ correo, salir }) {
     </div>
   );
 }
+

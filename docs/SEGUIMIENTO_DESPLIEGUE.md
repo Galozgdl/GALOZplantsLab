@@ -2,6 +2,10 @@
 
 Entradas de la más reciente a la más antigua. Cada entrada: fecha, alcance, archivos, pruebas reales, commit/estado de Git, estado de producción y siguiente paso.
 
+## Piloto Clip: reserva por etapa · 20 de diciembre de 2026 (Guadalajara)
+
+Implementación en dev para el [issue #3](https://github.com/Galozgdl/GALOZplantsLab/issues/3). El panel optativo simula reserva, enlace y confirmación. No llama a Clip ni requiere sus credenciales. La base mantiene existencias físicas y reservas por separado; bloquea cantidades insuficientes en el servidor y confirma el descuento una sola vez. El checkout público ya no usa enlaces estáticos. Este candidato no está publicado. Ver [guía de pruebas y puertas de activación](PILOTO_CLIP.md).
+
 ## Publicación verificada · 19 de diciembre de 2026 (Guadalajara)
 
 GoDaddy sirve el paquete del commit `21ef647`: menú adaptable, logos, botón Administración, editor de una ficha por vez con Agregar/Editar/Eliminar (retiro reversible), y revisión de cotizaciones abiertas. [Validación del paquete](https://github.com/Galozgdl/GALOZplantsLab/actions/runs/50517753224). La migración aprobada `archivar_fichas_catalogo` se verificó antes de activar: columna booleana no nula, regla de acceso a fotos actualizada, 25 filas de inventario y 2 administradores. No se borraron filas ni archivos.
@@ -71,3 +75,4 @@ A petición del propietario ("manda a producción… no crees versiones") se hiz
 ## Sitio inicial e identidad · 6 de diciembre de 2026
 
 `f99c85c`, `25d784a` (identidad en `brand/`), `7285fb0`, `aa40365`, `f248021` (sitio con estructura de garhel.softcorp-mx.com, `.htaccess` para cPanel, catálogo por etapas).
+
