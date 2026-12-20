@@ -7,6 +7,10 @@ Solo pruebas. No se ha habilitado Clip en GALOZ ni se acepta dinero en esta vers
 3. En Administración → Cotizaciones con Clip, confirmar etapa, cantidades y entrega o recolección. La base fija el precio por etapa, toma reserva atómica y genera el folio. El administrador puede cancelar y liberar antes de generar un enlace. El enlace simulado usa un dominio que no existe y no se abre. Simular la confirmación descontará únicamente los lotes reservados.
 4. Si una solicitud del proveedor queda incierta, conservar la reserva. No liberar por reloj ni repetir el POST. Capturar estados independientes de entrega y contracargo antes de vender al público.
 
+## Compatibilidad confirmada en el panel de la cuenta · 20 de diciembre de 2026
+
+El panel de desarrolladores de la cuenta indica que las credenciales de pruebas funcionan **únicamente con Checkout Transparente**. No acredita Sandbox para Checkout Redireccionado, que es la modalidad implementada. No se crearon claves ni se generaron enlaces o transacciones. Mantener GALOZ en simulación y no usar credenciales productivas para este piloto. Confirmar con Clip si existe un entorno compatible para Checkout Redireccionado antes de habilitar el transporte de pruebas con esta cuenta. Checkout Transparente es otra integración y no valida el flujo redireccionado.
+
 ## Antes de activar ventas reales
 
 - Confirmar que la cuenta de Clip tiene acceso a Checkout y a su entorno de pruebas. Validar el dominio y campos que devuelve la versión de API habilitada para esa cuenta. Las claves van solo como secretos del servidor.
