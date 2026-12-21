@@ -5,7 +5,7 @@ import { Kicker, Titulo, Icono, cx } from "./ui";
 const PREGUNTAS = [
   {
     q: "¿Cómo se paga?",
-    a: "Pago electrónico con Clip o Mercado Pago. Eliges la opción al hacer tu pedido y te mandamos el link de pago por WhatsApp cuando confirmamos disponibilidad y total. No pedimos datos de tarjeta en este sitio.",
+    a: "Por ahora el sitio solo prepara cotizaciones. Confirma disponibilidad, total y opciones con el laboratorio por WhatsApp. No pedimos datos de tarjeta en esta página.",
   },
   {
     q: "¿Qué es una planta in vitro?",

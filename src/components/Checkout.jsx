@@ -1,6 +1,5 @@
 import { useState } from "react";
 import { motion, AnimatePresence } from "motion/react";
-import confetti from "canvas-confetti";
 import { useCarrito } from "../context/Carrito";
 import { revisarCotizacion } from "../lib/revisar-cotizacion.js";
 import { enviarPedido } from "../lib/pedido";
@@ -8,7 +7,7 @@ import { mxn, totales } from "../lib/precio";
 import { SITIO } from "../config";
 import { Boton, Icono } from "./ui";
 
-const VACIO = { nombre: "", telefono: "", email: "", direccion: "", fecha: "", notas: "", pago: "" };
+const VACIO = { nombre: "", telefono: "", email: "", direccion: "", fecha: "", notas: "" };
 const hoy = () => new Date().toISOString().slice(0, 10);
 
 function Campo({ label, error, ...props }) {
@@ -40,12 +39,11 @@ function validar(d) {
   if (!d.fecha) e.fecha = "Elige una fecha de entrega";
   else if (d.fecha < hoy()) e.fecha = "La fecha no puede ser anterior a hoy";
   if (d.notas.trim().length < 3) e.notas = "Agrega referencias para encontrar tu domicilio";
-  if (!d.pago) e.pago = "Elige cómo vas a pagar";
   return e;
 }
 
 export default function Checkout() {
-  const { lineas, zona, checkout, setCheckout, setAbierto, firmaRevisada, vaciar } = useCarrito();
+  const { lineas, zona, checkout, setCheckout, setAbierto, firmaRevisada } = useCarrito();
   const [datos, setDatos] = useState(VACIO);
   const [estado, setEstado] = useState({ enviando: false, error: null, listo: null });
   const [errores, setErrores] = useState({});
@@ -74,19 +72,14 @@ export default function Checkout() {
     if (bloqueo || estado.enviando) return;
     const errs = validar(datos);
     setErrores(errs);
-    if (Object.keys(errs).length) return setEstado((s) => ({ ...s, error: "Completa todos los campos marcados con * para enviar tu pedido." }));
+    if (Object.keys(errs).length) return setEstado((s) => ({ ...s, error: "Completa todos los campos marcados con * para preparar tu cotización." }));
     if (!SITIO.whatsapp) return setEstado((s) => ({ ...s, error: "Falta configurar el número de WhatsApp del negocio." }));
     setEstado({ enviando: true, error: null, listo: null });
     try {
       const r = await enviarPedido(datos, lineas, zona);
-      r.pago = SITIO.pagos.find((p) => p.id === datos.pago);
       setEstado({ enviando: false, error: null, listo: r });
-      confetti({ particleCount: 120, spread: 80, origin: { y: 0.6 }, colors: ["#273720", "#8B3A1F", "#B3B794", "#D9A07F"] });
-      window.open(r.waUrl, "_blank", "noopener");
-      vaciar();
-      setDatos(VACIO);
     } catch (err) {
-      setEstado({ enviando: false, error: err.message || "No se pudo enviar el pedido", listo: null });
+      setEstado({ enviando: false, error: err.message || "No se pudo preparar la cotización", listo: null });
     }
   };
 
@@ -101,10 +94,10 @@ export default function Checkout() {
             onClick={(e) => e.stopPropagation()}
             className="max-h-[92svh] w-full max-w-lg overflow-y-auto rounded-t-3xl bg-papel p-6 sm:rounded-3xl sm:p-8"
             role="dialog"
-            aria-label="Enviar pedido"
+            aria-label="Preparar cotización"
           >
             <div className="flex items-start justify-between gap-4">
-              <h2 className="font-display text-4xl font-semibold text-selva">{estado.listo ? "¡Solicitud enviada!" : "Tus datos"}</h2>
+              <h2 className="font-display text-4xl font-semibold text-selva">{estado.listo ? "Cotización preparada" : "Tus datos"}</h2>
               <button onClick={cerrar} className="grid size-10 shrink-0 cursor-pointer place-items-center rounded-full hover:bg-selva/5" aria-label="Cerrar">
                 <Icono.cerrar className="size-5" />
               </button>
@@ -116,18 +109,12 @@ export default function Checkout() {
                   <Icono.check className="size-8" />
                 </span>
                 {estado.listo.folio && <p className="mt-4 text-sm text-musgo">Folio <b className="text-selva">{estado.listo.folio}</b></p>}
-                <p className="mt-2 text-musgo">Se abrió WhatsApp con tu pedido ya escrito. Si no se abrió, toca el botón.</p>
+                <p className="mt-2 text-musgo">Abre WhatsApp y envía el mensaje para pedir la cotización. La disponibilidad se confirma por chat.</p>
                 <div className="mt-6 flex flex-wrap justify-center gap-3">
                   <Boton as="a" href={estado.listo.waUrl} target="_blank" rel="noopener">
                     <Icono.whatsapp className="size-4" /> Abrir WhatsApp
                   </Boton>
-                  {estado.listo.pago?.link && (
-                    <Boton as="a" variante="selva" href={estado.listo.pago.link} target="_blank" rel="noopener">
-                      <Icono.tarjeta className="size-4" /> Pagar con {estado.listo.pago.label}
-                    </Boton>
-                  )}
                 </div>
-                <p className="mt-4 text-xs text-musgo">Pago con {estado.listo.pago?.label}. Te mandamos el link de pago por WhatsApp cuando apruebes la cotización.</p>
               </div>
             ) : (
               <form onSubmit={enviar} noValidate className="mt-6 space-y-4">
@@ -141,36 +128,13 @@ export default function Checkout() {
                 <Campo label="Fecha de entrega" type="date" min={hoy()} value={datos.fecha} onChange={set("fecha")} error={errores.fecha} />
                 <Campo label="Referencias para la entrega" as="textarea" rows={2} placeholder="Entre calles, color de la casa, horario en que te encontramos" value={datos.notas} onChange={set("notas")} error={errores.notas} />
 
-                <fieldset>
-                  <legend className="text-xs font-semibold tracking-[0.14em] text-selva uppercase">
-                    Forma de pago <span className="text-terracota">*</span>
-                  </legend>
-                  <div className="mt-1.5 grid gap-2 sm:grid-cols-2">
-                    {SITIO.pagos.map((p) => (
-                      <label
-                        key={p.id}
-                        className={`flex cursor-pointer items-start gap-3 rounded-xl border bg-white/70 p-3 text-sm ${datos.pago === p.id ? "border-selva ring-1 ring-selva" : errores.pago ? "border-terracota" : "border-selva/15"}`}
-                      >
-                        <input type="radio" name="pago" value={p.id} checked={datos.pago === p.id} onChange={set("pago")} className="mt-1 accent-selva" />
-                        <span>
-                          <span className="flex items-center gap-1.5 font-semibold text-selva">
-                            <Icono.tarjeta className="size-4" /> {p.label}
-                          </span>
-                          <span className="block text-xs text-musgo">{p.desc}</span>
-                        </span>
-                      </label>
-                    ))}
-                  </div>
-                  {errores.pago && <span className="mt-1 block text-xs text-terracota">{errores.pago}</span>}
-                </fieldset>
-
                 <div className="rounded-2xl bg-papel-2 p-4 text-sm">
                   <div className="flex justify-between">
                     <span className="text-musgo">{lineas.reduce((s, l) => s + l.qty, 0)} plantas · {zona?.nombre}</span>
                     <span className="font-display text-2xl font-bold text-selva">{t.porDefinir ? "A cotizar" : mxn(t.total)}</span>
                   </div>
                   <p className="mt-1 text-xs text-musgo">
-                    Al enviarlo se abre WhatsApp con tu pedido ya escrito. Te mandamos la cotización y, cuando la apruebes, el link de pago de la opción que elegiste.
+                    Preparamos el mensaje para que lo envíes por WhatsApp. No se cobra ni se reserva inventario en este paso.
                   </p>
                 </div>
 
@@ -182,7 +146,7 @@ export default function Checkout() {
                   </Boton>
                 </div>}
                 <Boton type="submit" className="w-full" disabled={estado.enviando || Boolean(bloqueo)}>
-                  <Icono.whatsapp className="size-4" /> {estado.enviando ? "Enviando…" : "Pedir cotización por WhatsApp"}
+                  <Icono.whatsapp className="size-4" /> {estado.enviando ? "Preparando…" : "Preparar cotización"}
                 </Boton>
               </form>
             )}
