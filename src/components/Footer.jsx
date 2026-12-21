@@ -36,7 +36,6 @@ export default function Footer() {
         <div>
           <p className="text-xs font-semibold tracking-[0.2em] text-terracota-claro uppercase">Contacto</p>
           <p className="mt-4 text-papel/80">{SITIO.ciudad}</p>
-          <p className="text-papel/80">Pago electrónico: Clip o Mercado Pago</p>
           <p className="text-papel/80">{SITIO.horario}</p>
           {SITIO.telefonos.map((t) => (
             <p key={t.numero} className="text-papel/80">

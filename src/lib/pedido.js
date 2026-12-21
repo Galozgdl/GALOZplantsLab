@@ -24,7 +24,7 @@ export async function enviarPedido(datos, lineas, zona) {
       p_zona: zona.id,
       p_direccion: datos.direccion,
       p_fecha: datos.fecha || null,
-      p_notas: `${datos.notas} · Pago: ${datos.pago}`,
+      p_notas: datos.notas,
       p_items: lineas.map((l) => ({ producto_id: l.p.id, cantidad: l.qty })),
     });
     if (error) {
@@ -48,7 +48,7 @@ export async function enviarPedido(datos, lineas, zona) {
     : null;
 
   const texto = [
-    `¡Hola ${SITIO.nombre}! 🌿 Quiero ${t.porDefinir ? "cotizar" : "hacer un pedido"}${folio ? ` (folio *${folio}*)` : ""}:`,
+    `¡Hola ${SITIO.nombre}! 🌿 Quiero cotizar estas plantas${folio ? ` (folio *${folio}*)` : ""}:`,
     "",
     ...lineas.map((l) =>
       precioUnitario(l.p, l.qty) === null
@@ -67,7 +67,6 @@ export async function enviarPedido(datos, lineas, zona) {
     `📍 ${datos.direccion}`,
     `🏠 Referencias: ${datos.notas}`,
     `📅 Entrega: ${fecha}`,
-    `💳 Pago: ${SITIO.pagos.find((p) => p.id === datos.pago)?.label || datos.pago}`,
   ]
     .filter((x) => x !== null)
     .join("\n");
