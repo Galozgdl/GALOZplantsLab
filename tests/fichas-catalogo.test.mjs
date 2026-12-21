@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { PLANTAS, PLANTAS_BASE, ETAPAS } from "../src/data/plantas.js";
-import { aplicarFichas, plantasAdministrables, slugPlanta, urlFoto, firmarFotos, filasFotosCompletas } from "../src/lib/fichas-catalogo.mjs";
+import { aplicarFichas, plantasAdministrables, slugPlanta, urlFoto, firmarFotos, filasFotosCompletas, codificarFoto } from "../src/lib/fichas-catalogo.mjs";
 import { aplicarPrecios, indexarPrecios } from "../src/lib/precios-catalogo.mjs";
 import { totales } from "../src/lib/precio.js";
 
@@ -79,4 +79,24 @@ test("una vista nueva no muestra fotos antes de confirmar una lectura completa",
   assert.ok(!ver([fila]).includes(ruta));
   assert.ok(ver([{ ...fila, oculta: false }]).includes(ruta));
   assert.ok(ver([]).includes(ruta));
+});
+
+test("el codificador conserva WebP y convierte el fallback PNG real a JPEG acotado", async () => {
+  for (const target of ["image/webp", "image/jpeg", "rechazo"]) {
+    const pedidas = [];
+    let fondos = 0;
+    const lienzo = { width: 10, height: 10,
+      getContext: () => ({ save() {}, restore() {}, fillRect() { fondos++; } }),
+      toBlob(cb, tipo, calidad) {
+        pedidas.push([tipo, calidad]);
+        cb({ type: tipo === "image/webp" && target !== tipo ? "image/png" : tipo,
+          size: tipo === "image/jpeg" && (calidad === 0.8 || target === "rechazo") ? 3 * 1024 * 1024 : 100_000 });
+      },
+    };
+    if (target === "rechazo") await assert.rejects(codificarFoto(lienzo), /2 MB/);
+    else assert.equal((await codificarFoto(lienzo)).type, target);
+    assert.deepEqual(pedidas.map(([t]) => t), target === "image/webp"
+      ? ["image/webp"] : ["image/webp", "image/jpeg", "image/jpeg"]);
+    assert.equal(fondos, target === "image/webp" ? 0 : 1);
+  }
 });
