@@ -2,6 +2,12 @@
 
 Entradas de la más reciente a la más antigua. Cada entrada: fecha, alcance, archivos, pruebas reales, commit/estado de Git, estado de producción y siguiente paso.
 
+## Publicación verificada · 21 de diciembre de 2026 (Guadalajara)
+
+GoDaddy: [cotización por WhatsApp sin proveedor de pago](https://github.com/Galozgdl/GALOZplantsLab/pull/4) publicada desde `b69954e`, integrada a `main` en `10f9779`. [Compilación y pruebas](https://github.com/Galozgdl/GALOZplantsLab/actions/runs/50909407594) con base `/GalozPlantsLab/` y solo el cliente de inventario; configuración comercial legada desactivada. Se verificaron el ZIP y sus archivos, se respaldaron `index.html` y `.htaccess` fuera del directorio público y se conservó `.htaccess` en producción. Se instalaron los assets nuevos antes de sustituir `index.html`.
+
+En el sitio público se confirmó la ausencia de selector de pago y se preparó un borrador con datos ficticios. No se abrió WhatsApp, no se envió un mensaje, ni se cobró o reservó inventario. Clip y Mercado Pago permanecen pausados. La [mejora de fotos para Safari](https://github.com/Galozgdl/GALOZplantsLab/pull/5) pasó CI por separado; todavía no se publica: producción solo admite WebP y falta validar la ampliación JPEG por el flujo de Storage.
+
 ## Publicación verificada · 19 de diciembre de 2026 (Guadalajara)
 
 GoDaddy sirve el paquete del commit `21ef647`: menú adaptable, logos, botón Administración, editor de una ficha por vez con Agregar/Editar/Eliminar (retiro reversible), y revisión de cotizaciones abiertas. [Validación del paquete](https://github.com/Galozgdl/GALOZplantsLab/actions/runs/50517753224). La migración aprobada `archivar_fichas_catalogo` se verificó antes de activar: columna booleana no nula, regla de acceso a fotos actualizada, 25 filas de inventario y 2 administradores. No se borraron filas ni archivos.
