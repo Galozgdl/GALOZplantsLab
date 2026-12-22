@@ -2,6 +2,12 @@
 
 Entradas de la más reciente a la más antigua. Cada entrada: fecha, alcance, archivos, pruebas reales, commit/estado de Git, estado de producción y siguiente paso.
 
+## Usuarios y permisos en producción · 21 de diciembre de 2026 (Guadalajara)
+
+[PR #6](https://github.com/Galozgdl/GALOZplantsLab/pull/6) integrado en `b0597e6`. Pasaron 22 pruebas y la verificación de permisos en Supabase aislado. [Paquete de producción](https://github.com/Galozgdl/GALOZplantsLab/actions/runs/50959944583): Google es el único proveedor OAuth activo, con correo como método separado; el nuevo panel requiere una sesión OAuth del perfil de Google más autorización en base de datos.
+
+Se aplicó `supabase/galoz-accesos.sql` en producción y se verificaron las tres reglas de gestión, las dos cuentas conservadas y las 25 filas de inventario. Se verificó el ZIP en GoDaddy, se respaldaron `index.html` y `.htaccess` fuera del sitio, y se dejó intacta la configuración de pagos. Con la sesión real del titular se abrió Administración → Usuarios y permisos y se comprobó la lista y que el titular está protegido. No se cambió el permiso de ninguna cuenta real ni se probó un nuevo inicio de sesión desde la cuenta del editor durante este despliegue.
+
 ## Fotos de catálogo JPEG/WebP en producción · 21 de diciembre de 2026 (Guadalajara)
 
 [PR #5](https://github.com/Galozgdl/GALOZplantsLab/pull/5) integrado en `df3e008`. [Validación de almacenamiento HTTP](https://github.com/Galozgdl/GALOZplantsLab/actions/runs/50946937739/job/157276622584) en un Supabase aislado: alta administradora JPEG/WebP, lectura por enlace firmado y ocultar/restaurar; se mantienen rechazos para no administradores, formato PNG como salida y tamaño superior a 2 MiB. La compilación conserva la cotización sin pagos de `main`.
