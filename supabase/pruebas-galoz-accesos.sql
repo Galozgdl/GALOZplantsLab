@@ -13,9 +13,9 @@ reset role;
 set local role authenticated;
 do $qa$
 declare
-  titular jsonb := '{"sub":"00000000-0000-4000-8000-000000000001","email":"galozgdl@gmail.com","app_metadata":{"provider":"google"}}';
-  editor jsonb := '{"sub":"00000000-0000-4000-8000-000000000002","email":"editor-prueba@example.test","app_metadata":{"provider":"google"}}';
-  externo jsonb := '{"sub":"00000000-0000-4000-8000-000000000003","email":"consulta@example.test","app_metadata":{"provider":"google"}}';
+  titular jsonb := '{"sub":"00000000-0000-4000-8000-000000000001","email":"galozgdl@gmail.com","app_metadata":{"provider":"google"},"amr":[{"method":"oauth"}]}';
+  editor jsonb := '{"sub":"00000000-0000-4000-8000-000000000002","email":"editor-prueba@example.test","app_metadata":{"provider":"google"},"amr":[{"method":"oauth"}]}';
+  externo jsonb := '{"sub":"00000000-0000-4000-8000-000000000003","email":"consulta@example.test","app_metadata":{"provider":"google"},"amr":[{"method":"oauth"}]}';
   n integer;
 begin
   perform set_config('request.jwt.claims', externo::text, true);
@@ -36,6 +36,10 @@ begin
 
   perform set_config('request.jwt.claims',(titular || '{"app_metadata":{"provider":"email"}}')::text,true);
   if public.galoz_mi_nivel()<>'sin-acceso' then raise exception 'El email sin Google fue aceptado'; end if;
+  perform set_config('request.jwt.claims',(titular || '{"amr":[{"method":"password"}]}')::text,true);
+  if public.galoz_mi_nivel()<>'sin-acceso' then raise exception 'Contraseña aceptada en cuenta originalmente Google'; end if;
+  perform set_config('request.jwt.claims',(titular || '{"amr":[]}')::text,true);
+  if public.galoz_mi_nivel()<>'sin-acceso' then raise exception 'Método de sesión desconocido aceptado'; end if;
   perform set_config('request.jwt.claims',(titular || '{"is_anonymous":true}')::text,true);
   if public.galoz_mi_nivel()<>'sin-acceso' then raise exception 'Sesión anónima aceptada'; end if;
 

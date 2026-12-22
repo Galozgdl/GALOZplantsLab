@@ -28,6 +28,9 @@ as $$
     where a.email = lower(auth.jwt() ->> 'email')
       and auth.uid() is not null
       and auth.jwt() -> 'app_metadata' ->> 'provider' = 'google'
+      -- provider describe el alta; AMR exige OAuth en esta sesión.
+      -- Preflight de despliegue: Google debe ser el único proveedor OAuth activo.
+      and coalesce((auth.jwt() -> 'amr') @> '[{"method":"oauth"}]'::jsonb,false)
       and not coalesce(auth.jwt() ->> 'is_anonymous' = 'true', false)
   ), 'sin-acceso')
 $$;
@@ -43,13 +46,13 @@ grant execute on function public.galoz_mi_nivel() to authenticated;
 -- Mantiene el nombre para las políticas RLS vigentes y para el panel anterior.
 create or replace function public.es_admin() returns boolean
 language plpgsql stable security invoker set search_path = ''
-as $
+as $galoz_admin$
 begin
   -- No resolver el esquema privado para anon, incluso al planificar la consulta.
   if current_user <> 'authenticated' then return false; end if;
   return galoz_privado.mi_nivel() in ('titular','editor');
 end
-$;
+$galoz_admin$;
 revoke all on function public.es_admin() from public, anon, authenticated;
 grant execute on function public.es_admin() to anon, authenticated;
 

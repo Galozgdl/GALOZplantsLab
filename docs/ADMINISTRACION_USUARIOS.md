@@ -1,6 +1,6 @@
 # Administración de usuarios de GALOZ
 
-Google confirma la identidad. Supabase comprueba el correo autorizado y el proveedor de la sesión en cada operación de escritura. El catálogo y la cotización pública no cambian.
+Google confirma la identidad. Supabase comprueba el correo autorizado, el proveedor original Google y que la sesión sea OAuth en cada operación de escritura. El catálogo y la cotización pública no cambian.
 
 - **Titular:** edita el inventario y controla Usuarios y permisos. El panel no permite suspender, degradar ni borrar al titular.
 - **Editor:** edita inventario, fichas, fotos y precios; no puede consultar o cambiar la lista de accesos.
@@ -11,7 +11,7 @@ En **Administración → Usuarios y permisos**, el titular autoriza el correo ex
 
 ## Orden de despliegue
 
-1. Verificar, sin mostrar la lista, que el titular ya está activo en Supabase. No alterar OAuth.
+1. Verificar, sin mostrar correos o secretos, que el titular sigue autorizado y que Google es el único proveedor OAuth activo. `app_metadata.provider` es el proveedor de alta y `amr` identifica el método OAuth, no el proveedor concreto. Si se habilita otro proveedor OAuth, no desplegar sin comprobar el proveedor de cada sesión del lado servidor. No alterar OAuth como parte de esta publicación.
 2. Validar la migración `supabase/galoz-accesos.sql` en Supabase aislado mediante el flujo de CI. No ejecutar `pruebas-galoz-accesos.sql` en producción: es una prueba con usuarios ficticios.
 3. Aplicar la migración de accesos antes de activar el nuevo frontend. Mantiene `es_admin()` para el frontend anterior; no se modifican existencias ni fotos.
 4. Publicar frontend desde main, con la misma configuración de inventario y pagos pausados. Verificar con cuentas autorizadas y una cuenta de prueba sin permiso antes de entregar. Los resultados de CI no sustituyen la prueba real de inicio de sesión con Google.
