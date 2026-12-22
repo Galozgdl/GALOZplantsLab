@@ -42,12 +42,14 @@ grant execute on function public.galoz_mi_nivel() to authenticated;
 
 -- Mantiene el nombre para las políticas RLS vigentes y para el panel anterior.
 create or replace function public.es_admin() returns boolean
-language sql stable security invoker set search_path = ''
-as $$
-  select case when current_user = 'authenticated' then
-    galoz_privado.mi_nivel() in ('titular','editor')
-  else false end
-$$;
+language plpgsql stable security invoker set search_path = ''
+as $
+begin
+  -- No resolver el esquema privado para anon, incluso al planificar la consulta.
+  if current_user <> 'authenticated' then return false; end if;
+  return galoz_privado.mi_nivel() in ('titular','editor');
+end
+$;
 revoke all on function public.es_admin() from public, anon, authenticated;
 grant execute on function public.es_admin() to anon, authenticated;
 
