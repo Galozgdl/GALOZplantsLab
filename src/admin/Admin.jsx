@@ -8,7 +8,8 @@ import Precios from "./Precios";
 import Fichas from "./Fichas";
 import { camposFichas, filasFotosCompletas, plantasAdministrables, tablaFichas } from "../lib/fichas-catalogo.mjs";
 
-// Panel de inventario. Solo entran los correos de Google dados de alta en la tabla "admins".
+import { Accesos, ConsultaInventario } from "./Accesos";
+import { panelGaloz, nivelesGaloz } from "../lib/accesos-galoz.mjs";
 
 const NUEVA = { planta: PLANTAS_BASE[0].slug, etapa: "in-vitro", estado: "en-proceso", cantidad: 0 };
 
@@ -46,25 +47,30 @@ function Aviso({ titulo, children }) {
 
 export default function Admin() {
   const [sesion, setSesion] = useState(undefined);
-  const [permiso, setPermiso] = useState(null);
+  const [validacion, setValidacion] = useState(null);
+  const [reintento, setReintento] = useState(0);
+  const token = sesion?.access_token;
   const [errorLogin, setErrorLogin] = useState("");
 
   useEffect(() => {
     if (!supabase) return;
-    supabase.auth.getSession().then(({ data }) => setSesion(data.session));
     const { data } = supabase.auth.onAuthStateChange((_e, s) => setSesion(s));
     return () => data.subscription.unsubscribe();
   }, []);
 
   useEffect(() => {
-    if (!sesion) return setPermiso(null);
+    if (!token) return;
     let vivo = true;
-    setPermiso(null);
-    supabase.rpc("es_admin").then(({ data, error }) => {
-      if (vivo) setPermiso(!error && !!data);
-    });
+    (async () => {
+      try {
+        const {data,error}=await supabase.rpc("galoz_mi_nivel");
+        if(vivo) setValidacion({token,reintento,nivel:panelGaloz(data),error:!!error});
+      } catch {
+        if(vivo) setValidacion({token,reintento,nivel:"sin-acceso",error:true});
+      }
+    })();
     return () => { vivo = false; };
-  }, [sesion]);
+  }, [token,reintento]);
 
   if (!supabase)
     return (
@@ -104,9 +110,10 @@ export default function Admin() {
       </Marco>
     );
 
-  if (permiso === null) return <Marco />;
+  if (!validacion || validacion.token !== token || validacion.reintento !== reintento) return <Marco><p role="status">Verificando acceso…</p></Marco>;
+  if (validacion.error) return <Marco><Aviso titulo="Acceso no verificado"><p>No se pudo comprobar tu permiso.</p><Boton variante="borde" className="mt-4" onClick={()=>setReintento(x=>x+1)}>Reintentar</Boton></Aviso></Marco>;
 
-  if (!permiso)
+  if (validacion.nivel === "sin-acceso")
     return (
       <Marco>
         <Aviso titulo="Sin permiso">
@@ -122,12 +129,30 @@ export default function Admin() {
 
   return (
     <Marco>
-      <Inventario correo={sesion.user.email} salir={salir} />
+      <PanelAutorizado key={sesion.user.id+":"+validacion.nivel} nivel={validacion.nivel} correo={sesion.user.email} salir={salir} />
     </Marco>
   );
 }
 
-function Inventario({ correo, salir }) {
+function PanelAutorizado({ nivel, correo, salir }) {
+  const [vista,setVista]=useState("inventario");
+  const titular=nivel==="titular";
+  return <>
+    <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-selva/10 bg-white/70 p-4">
+      <p className="min-w-0 break-all text-sm text-musgo">{correo} · {nivelesGaloz[nivel]}</p>
+      <button type="button" className="text-sm text-selva underline" onClick={salir}>Salir</button>
+    </div>
+    {titular && <nav aria-label="Administración de GALOZ" className="my-5 flex flex-wrap gap-2">
+      {[["inventario","Inventario"],["accesos","Usuarios y permisos"]].map(([id,texto])=>
+        <button type="button" key={id} aria-pressed={vista===id} onClick={()=>setVista(id)}
+          className={`rounded-full border border-selva/20 px-4 py-2 text-sm font-semibold ${vista===id?"bg-selva text-white":"bg-white text-selva"}`}>{texto}</button>)}
+    </nav>}
+    {titular && vista==="accesos" ? <Accesos /> :
+      nivel==="consulta" ? <section className="mt-6"><h1 className="font-display text-4xl font-semibold text-selva">Inventario · Solo consulta</h1><ConsultaInventario /></section> : <Inventario />}
+  </>;
+}
+
+function Inventario() {
   const [filas, setFilas] = useState([]);
   const [nueva, setNueva] = useState(NUEVA);
   const [msg, setMsg] = useState(null);
@@ -188,16 +213,11 @@ function Inventario({ correo, salir }) {
   const sel = "rounded-lg border border-selva/15 bg-white px-2 py-1.5 text-sm outline-none focus:border-selva";
 
   return (
-    <div>
+    <div className="mt-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="font-display text-5xl font-semibold text-selva">Inventario</h1>
-          <p className="text-sm text-musgo">
-            {correo} ·{" "}
-            <button onClick={salir} className="cursor-pointer underline">
-              Salir
-            </button>
-          </p>
+
         </div>
         <input value={filtro} onChange={(e) => setFiltro(e.target.value)} placeholder="Buscar planta…" className={`${sel} w-56`} />
       </div>
