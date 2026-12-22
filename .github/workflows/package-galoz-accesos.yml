@@ -1,0 +1,66 @@
+name: Preflight y paquete de accesos GALOZ
+on:
+  push:
+    branches: [build/galoz-accesos-produccion-20261221]
+permissions:
+  contents: read
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - name: Compilar con la configuración de inventario ya publicada
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error 'https://ilabtdi.com/GalozPlantsLab/assets/index-obq7mzu8.js' -o "$RUNNER_TEMP/galoz-old.js"
+          printf '%s  %s\n' 0daa6c970825711089434baccec0fb9df550f2f4e2a68405c4fa7c8c7846c9e6 "$RUNNER_TEMP/galoz-old.js" | sha256sum -c
+          export VITE_GALOZ_INVENTARIO_URL=https://ydkjujgvbfogewpubdip.supabase.co
+          export VITE_GALOZ_INVENTARIO_PUBLIC_KEY="$(node --input-type=module - <<'NODE'
+          import {readFileSync} from 'node:fs';
+          const ref='ydkjujgvbfogewpubdip';
+          const s=readFileSync(process.env.RUNNER_TEMP+'/galoz-old.js','utf8');
+          if (!s.includes('https://'+ref+'.supabase.co')) throw Error('No se encontró el destino de inventario publicado');
+          const keys=new Set();
+          for (const m of s.matchAll(/eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+/g)) {
+            try {
+              const info=JSON.parse(Buffer.from(m[0].split('.')[1],'base64url'));
+              if (info.ref===ref && info.role==='anon') keys.add(m[0]);
+            } catch {}
+          }
+          if (!keys.size) for (const m of s.matchAll(/sb_publishable_[A-Za-z0-9_-]+/g)) keys.add(m[0]);
+          if (keys.size!==1) throw Error('No se pudo identificar una sola clave pública de inventario');
+          process.stdout.write([...keys][0]);
+          NODE
+          )"
+          curl --fail --silent --show-error -H "apikey: $VITE_GALOZ_INVENTARIO_PUBLIC_KEY" "$VITE_GALOZ_INVENTARIO_URL/auth/v1/settings" -o "$RUNNER_TEMP/galoz-auth-settings.json"
+          node --input-type=module - <<'NODE'
+          import {readFileSync} from 'node:fs';
+          const s=JSON.parse(readFileSync(process.env.RUNNER_TEMP+'/galoz-auth-settings.json','utf8'));
+          if(!s?.external || typeof s.external.google!=='boolean') throw Error('No se pudo verificar la configuración de proveedores');
+          const providers=Object.entries(s.external).filter(([_,on])=>on===true).map(([name])=>name);
+          console.log('Métodos habilitados (solo nombres): '+providers.join(', '));
+          const oauth=providers.filter(x=>!['email','phone','anonymous_users'].includes(x));
+          if(oauth.length!==1 || oauth[0]!=='google') throw Error('Detener: Google no es el único OAuth activo');
+          NODE
+          export VITE_SUPABASE_URL= VITE_SUPABASE_ANON_KEY=
+          npm run build -- --base=/GalozPlantsLab/
+          grep -Fq '/GalozPlantsLab/assets/' dist/index.html
+          grep -rlF 'Cotización preparada' dist/assets > /dev/null
+          grep -rlF "$VITE_GALOZ_INVENTARIO_URL" dist/assets > /dev/null
+          grep -rlF 'Usuarios y permisos' dist/assets > /dev/null
+          mkdir release
+          cp -r dist/index.html dist/assets release/
+          (cd release && find index.html assets -type f -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS.txt)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: galoz-accesos-cpanel
+          path: release/
+          retention-days: 3
+          if-no-files-found: error
