@@ -69,6 +69,26 @@ export async function firmarFotos(supabase, filas) {
   return filas.map((f) => ({ ...f, url: f.origen === "base" ? f.ruta : urls.get(f.ruta) }));
 }
 
+export async function codificarFoto(lienzo) {
+  const max = 2 * 1024 * 1024;
+  const codificar = (tipo, calidad) => new Promise((resolve) => lienzo.toBlob(resolve, tipo, calidad));
+  const valida = (blob, tipo) => blob?.type === tipo && blob.size > 0 && blob.size <= max;
+  const webp = await codificar("image/webp", 0.82);
+  if (valida(webp, "image/webp")) return webp;
+  // Safari puede devolver PNG al pedir WebP. Codificar de nuevo, sin renombrar bytes PNG.
+  const ctx = lienzo.getContext("2d");
+  ctx.save();
+  ctx.globalCompositeOperation = "destination-over";
+  ctx.fillStyle = "#fff";
+  ctx.fillRect(0, 0, lienzo.width, lienzo.height);
+  ctx.restore();
+  for (const calidad of [0.8, 0.65]) {
+    const jpg = await codificar("image/jpeg", calidad);
+    if (valida(jpg, "image/jpeg")) return jpg;
+  }
+  throw new Error("No se pudo preparar una foto compatible de hasta 2 MB.");
+}
+
 export async function prepararFoto(archivo) {
   if (!archivo || !["image/jpeg", "image/png", "image/webp"].includes(archivo.type) || archivo.size > 8 * 1024 * 1024) {
     throw new Error("Elige una imagen JPG, PNG o WebP de hasta 8 MB.");
@@ -82,8 +102,6 @@ export async function prepararFoto(archivo) {
     lienzo.width = Math.max(1, Math.round(imagen.width * escala));
     lienzo.height = Math.max(1, Math.round(imagen.height * escala));
     lienzo.getContext("2d").drawImage(imagen, 0, 0, lienzo.width, lienzo.height);
-    const blob = await new Promise((resolve) => lienzo.toBlob(resolve, "image/webp", 0.82));
-    if (!blob || blob.type !== "image/webp" || blob.size > 2 * 1024 * 1024) throw new Error("No se pudo preparar la imagen. Intenta con una más pequeña.");
-    return blob;
+    return await codificarFoto(lienzo);
   } finally { imagen.close(); }
 }
