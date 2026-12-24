@@ -7,7 +7,7 @@ import { INVENTARIO_INICIAL } from "../data/inventario";
 
 import { aplicarPrecios, camposPrecios, indexarPrecios, tablaPrecios } from "../lib/precios-catalogo.mjs";
 
-import { aplicarFichas, camposFichas, camposFotos, filasFotosCompletas, firmarFotos, tablaFichas, tablaFotos } from "../lib/fichas-catalogo.mjs";
+import { aplicarFichas, camposFichas, camposFotos, camposOrdenFotos, filasFotosCompletas, firmarFotos, tablaFichas, tablaFotos, tablaOrdenFotos } from "../lib/fichas-catalogo.mjs";
 
 const Ctx = createContext(null);
 const num = (o, campos) => ({ ...o, ...Object.fromEntries(campos.map((c) => [c, Number(o[c]) || 0])) });
@@ -44,6 +44,7 @@ export function CatalogoProvider({ children }) {
   }, []);
   const [fichas, setFichas] = useState(null);
   const [fotos, setFotos] = useState(null);
+  const [ordenes, setOrdenes] = useState([]);
   const [errorFotos, setErrorFotos] = useState(false);
   useEffect(() => {
     if (!supabaseInventario) return;
@@ -51,6 +52,13 @@ export function CatalogoProvider({ children }) {
     const cargar = () => {
       const turno = ++id;
       const vigente = () => vivo && turno === id;
+      void (async () => {
+        try {
+          const respuesta = await supabaseInventario.from(tablaOrdenFotos).select(camposOrdenFotos, { count: "exact" });
+          const filas = filasFotosCompletas(respuesta);
+          if (vigente() && filas !== null) setOrdenes(filas);
+        } catch { /* Un fallo de orden no oculta imágenes ni destruye el orden anterior. */ }
+      })();
       void (async () => {
         try {
           const respuesta = await supabaseInventario.from(tablaFichas).select(camposFichas, { count: "exact" }).order("planta");
@@ -86,9 +94,9 @@ export function CatalogoProvider({ children }) {
   const productos = useMemo(() => {
     if (!supabaseInventario) return estado.productos;
     if (fichas === null) return []; // No mostrar fichas retiradas hasta verificar el catálogo.
-    const catalogo = aplicarFichas(estado.productos, fichas, fotos, ETAPAS, PLANTAS[0], PLANTAS);
+    const catalogo = aplicarFichas(estado.productos, fichas, fotos, ETAPAS, PLANTAS[0], PLANTAS, ordenes);
     return aplicarPrecios(catalogo, tarifas ?? new Map(), tarifas !== null);
-  }, [estado.productos, tarifas, fichas, fotos]);
+  }, [estado.productos, tarifas, fichas, fotos, ordenes]);
 
   // Inventario que capturan los administradores (tabla "inventario")
   useEffect(() => {

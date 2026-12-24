@@ -1,5 +1,8 @@
 export const tablaFichas = "fichas_catalogo";
 export const tablaFotos = "fotos_catalogo";
+export const tablaOrdenFotos = "orden_fotos_catalogo";
+export const camposOrdenFotos = "planta,etapa,orden,revision";
+export const claveIlustracion = "ilustracion";
 export const bucketFotos = "galoz-fotos-catalogo";
 export const camposFichas = "planta,nombre,cientifico,etiqueta,nueva,revision,archivada";
 export const camposFotos = "planta,etapa,ruta,origen,oculta";
@@ -25,23 +28,51 @@ export function filasFotosCompletas({ data, error, count }) {
   return !error && Array.isArray(data) && count === data.length ? data : null;
 }
 
-export function fotosDeEtapa({ planta, etapa, fotos = [] }, filas) {
-  if (filas === null) return [];
-  const extras = filas.filter((f) => f.planta === planta && f.etapa === etapa);
-  const ocultas = new Set(extras.filter((f) => f.origen === "base" && f.oculta).map((f) => f.ruta));
-  return [...new Set([
-    ...fotos.filter((ruta) => !ocultas.has(ruta)),
-    ...extras.filter((f) => f.origen === "subida" && !f.oculta && f.url).map((f) => f.url),
-  ])];
+// Las claves son rutas persistentes, nunca enlaces firmados temporales.
+export function ordenarImagenes(imagenes, orden = []) {
+  const unicas = new Map(imagenes.map((f) => [f.ruta, f]));
+  const result = [];
+  for (const ruta of Array.isArray(orden) ? orden : []) {
+    if (unicas.has(ruta)) { result.push(unicas.get(ruta)); unicas.delete(ruta); }
+  }
+  return [...result, ...unicas.values()];
 }
 
-export function aplicarFichas(productos, fichas, fotos, etapas, modelo, base = []) {
+export function moverImagen(imagenes, ruta, desplazamiento) {
+  const i = imagenes.findIndex((f) => f.ruta === ruta);
+  const j = i + desplazamiento;
+  if (i < 0 || ![-1, 1].includes(desplazamiento) || j < 0 || j >= imagenes.length) return imagenes;
+  const resultado = [...imagenes];
+  [resultado[i], resultado[j]] = [resultado[j], resultado[i]];
+  return resultado;
+}
+
+export function imagenesDeEtapa({ planta, etapa, fotos = [] }, filas, orden = [], admin = false) {
+  const imagen = { ruta: claveIlustracion, origen: "ilustracion", oculta: false, url: null };
+  if (filas === null) return [imagen];
+  const extras = filas.filter((f) => f.planta === planta && f.etapa === etapa);
+  const originales = [...new Set(fotos)].map((ruta) =>
+    extras.find((f) => f.origen === "base" && f.ruta === ruta) ?? { ruta, origen: "base", oculta: false, url: ruta });
+  const todas = [imagen, ...originales.map((f) => ({ ...f, url: f.ruta })), ...extras.filter((f) => f.origen === "subida")];
+  return ordenarImagenes(todas, orden).filter((f) => admin || f.origen === "ilustracion" || (!f.oculta && f.url));
+}
+
+export function fotosDeEtapa(producto, filas, orden = []) {
+  return imagenesDeEtapa(producto, filas, orden).filter((f) => f.origen !== "ilustracion").map((f) => f.url);
+}
+
+export function aplicarFichas(productos, fichas, fotos, etapas, modelo, base = [], ordenes = []) {
+  const ordenPorEtapa = new Map(ordenes.map((o) => [JSON.stringify([o.planta,o.etapa]), o.orden]));
+  const visuales = (p) => {
+    const imagenes = imagenesDeEtapa(p, fotos, ordenPorEtapa.get(JSON.stringify([p.planta,p.etapa])));
+    return { imagenes, fotos: imagenes.filter((f) => f.origen !== "ilustracion").map((f) => f.url) };
+  };
   const porEtapa = new Map(base.map((p) => [JSON.stringify([p.planta,p.etapa]), p.fotos]));
   const cambios = new Map(fichas.map((f) => [f.planta, f]));
   const salida = productos.filter((p) => !cambios.get(p.planta)?.archivada).map((p) => {
     const c = cambios.get(p.planta);
     return { ...p, ...(c ? { nombre: c.nombre, cientifico: c.cientifico, etiqueta: c.etiqueta } : {}),
-      fotos: fotosDeEtapa({ ...p, fotos:[...(p.fotos ?? []), ...(porEtapa.get(JSON.stringify([p.planta,p.etapa])) ?? [])] }, fotos) };
+      ...visuales({ ...p, fotos:[...(p.fotos ?? []), ...(porEtapa.get(JSON.stringify([p.planta,p.etapa])) ?? [])] }) };
   });
   for (const f of fichas.filter((h) => h.nueva && !h.archivada)) {
     for (const e of etapas) {
@@ -50,7 +81,7 @@ export function aplicarFichas(productos, fichas, fotos, etapas, modelo, base = [
         nombre: f.nombre, cientifico: f.cientifico, etiqueta: f.etiqueta, desc: e.desc,
         ilustracion: modelo.ilustracion, fondo: modelo.fondo, color: modelo.color, color2: modelo.color2,
         precio: null, precio_mayoreo: null, mayoreo_min: 0, precioGestionado: true };
-      salida.push({ ...p, fotos: fotosDeEtapa(p, fotos) });
+      salida.push({ ...p, ...visuales(p) });
     }
   }
   return salida;

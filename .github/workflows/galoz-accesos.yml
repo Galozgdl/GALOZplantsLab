@@ -25,6 +25,6 @@ jobs:
         run: |
           supabase init
           supabase start -x studio,imgproxy,inbucket,edge-runtime,logflare,vector,postgres-meta,realtime,supavisor
-          psql postgresql://postgres:postgres@127.0.0.1:54322/postgres -v ON_ERROR_STOP=1 -f supabase/inventario.sql -f supabase/pruebas-galoz-accesos.sql
+          psql postgresql://postgres:postgres@127.0.0.1:54322/postgres -v ON_ERROR_STOP=1 -f supabase/inventario.sql -f supabase/pruebas-galoz-accesos.sql -f supabase/pruebas-orden-fotos.sql
       - if: always()
         run: supabase stop

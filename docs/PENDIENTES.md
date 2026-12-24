@@ -27,6 +27,8 @@ Lista de partida del 6 de diciembre de 2026, con estado del inventario actualiza
 
 ## Técnicas (cuando Supabase esté conectado)
 
+- [ ] Validar orden de fotos por planta/etapa en rama aislada: migración/RLS en CI y prueba física de Safari; verificación Chromium 390/1280 px con API ficticia completada; aplicar SQL y publicar solo con aprobación. Conservar ilustración, fotos y pagos pausados.
+
 - [ ] Probar el login de Google de punta a punta en el panel de inventario con cuentas autorizadas de prueba; comprobar que una cuenta sin permiso no pueda editar.
 - [ ] Decidir si el catálogo debe ocultar o marcar etapas sin inventario (hoy solo muestra insignia donde hay fila).
 - [ ] Opcional: guardar cotizaciones en la tabla `pedidos` (`supabase/schema.sql`, RPC `crear_pedido`) para tener historial.

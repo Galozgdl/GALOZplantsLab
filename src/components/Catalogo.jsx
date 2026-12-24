@@ -6,7 +6,7 @@ import { ETAPAS } from "../data/plantas";
 import { esMayoreo, mxn, precioUnitario, textoPrecio, tienePrecio } from "../lib/precio";
 import { waLink } from "../config";
 import { textoInventario } from "../data/inventario";
-import { urlFoto } from "../lib/fichas-catalogo.mjs";
+import { claveIlustracion, urlFoto } from "../lib/fichas-catalogo.mjs";
 import Ilustracion from "./Ilustracion";
 import { Icono, Kicker, Titulo, cx } from "./ui";
 
@@ -33,9 +33,11 @@ function Cantidad({ qty, onChange, className }) {
 }
 
 function Fotos({ p, className }) {
-  const slides = [null, ...(p.fotos || [])];
-  const [i, setI] = useState(0);
-  const actual = slides[i] ?? null;
+  const slides = p.imagenes ?? [{ ruta: claveIlustracion, url: null }, ...(p.fotos || []).map((url) => ({ ruta: url, url }))];
+  const [elegida, setElegida] = useState(null);
+  const indice = slides.findIndex((f) => f.ruta === elegida);
+  const i = indice < 0 ? 0 : indice;
+  const actual = slides[i]?.url ?? null;
   return (
     <div className={cx("relative overflow-hidden", className)} style={{ background: p.fondo }}>
       <AnimatePresence initial={false} mode="popLayout">
@@ -57,7 +59,7 @@ function Fotos({ p, className }) {
           </motion.div>
         ) : (
           <motion.img
-            key={actual}
+            key={slides[i].ruta}
             src={urlFoto(actual, import.meta.env.BASE_URL)}
             alt={`${p.nombre}, foto ${i}`}
             loading="lazy"
@@ -73,9 +75,10 @@ function Fotos({ p, className }) {
         <div className="absolute inset-x-0 bottom-3 flex justify-center gap-1.5">
           {slides.map((f, k) => (
             <button
-              key={f || "ilu"}
-              onClick={() => setI(k)}
-              aria-label={k === 0 ? "Ver ilustración" : `Ver foto ${k}`}
+              key={f.ruta}
+              onClick={() => setElegida(f.ruta)}
+              aria-label={f.ruta === claveIlustracion ? "Ver ilustración" : `Ver imagen ${k+1}`}
+              aria-current={k === i ? "true" : undefined}
               className={cx("h-1.5 cursor-pointer rounded-full shadow transition-all", k === i ? "w-5 bg-selva" : "w-1.5 bg-selva/35")}
             />
           ))}

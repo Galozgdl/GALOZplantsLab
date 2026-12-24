@@ -2,6 +2,14 @@
 
 Entradas de la más reciente a la más antigua. Cada entrada: fecha, alcance, archivos, pruebas reales, commit/estado de Git, estado de producción y siguiente paso.
 
+## Orden de imágenes por planta y etapa · 24 de diciembre de 2026 (Guadalajara)
+
+Preparación en rama aislada `dev-orden-fotos` desde `main` cfb9fded: `dev` conserva el piloto de Clip pausado y no coincide con producción; esta separación evita promover pagos u otros cambios no solicitados. La administración permite mover cada imagen antes/después, incluso la ilustración original, sin permitir eliminarla. La primera imagen visible será la portada; la galería real mantiene sólo fotografías. Las fotos nuevas que no figuran en el orden guardado aparecen después de las imágenes ordenadas, y Quitar retira del catálogo de forma reversible, sin borrar objetos de Storage.
+
+Archivos: `src/admin/Fichas.jsx`, `src/lib/fichas-catalogo.mjs`, `src/context/Catalogo.jsx`, `src/components/Catalogo.jsx` y `Galeria.jsx`. El SQL aditivo `supabase/orden-fotos-catalogo.sql` guarda el orden por planta/etapa e incluye control de revisión y RLS mediante `es_admin()` existente; no altera inventario ni cobros. Las rutas estables conservan el orden aun cuando se renuevan enlaces firmados.
+
+Validación local: 26 pruebas aprobadas, compilación normal y compilación con configuración Supabase ficticia y base `/GalozPlantsLab/` aprobadas. Se agregaron pruebas SQL aisladas de permisos y protección de ilustración a CI. En navegador Chromium con API local ficticia, panel probado a 390 y 1280 px: mover la ilustración, recargar, retirar/restaurar una foto; además, a 1280 px se subió una foto de prueba y se comprobó la portada del catálogo y acceso a la ilustración. Pendientes CI, prueba SQL aislada y autorización del titular antes de aplicar SQL en producción y publicar en GoDaddy. No se modificó la base real ni `main`.
+
 ## Usuarios y permisos en producción · 21 de diciembre de 2026 (Guadalajara)
 
 [PR #6](https://github.com/Galozgdl/GALOZplantsLab/pull/6) integrado en `b0597e6`. Pasaron 22 pruebas y la verificación de permisos en Supabase aislado. [Paquete de producción](https://github.com/Galozgdl/GALOZplantsLab/actions/runs/50959944583): Google es el único proveedor OAuth activo, con correo como método separado; el nuevo panel requiere una sesión OAuth del perfil de Google más autorización en base de datos.
