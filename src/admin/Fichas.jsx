@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import { supabaseInventario as supabase } from "../lib/supabase";
 import { ETAPAS, PLANTAS } from "../data/plantas";
-import { bucketFotos, camposFichas, camposFotos, firmarFotos, prepararFoto, slugPlanta, tablaFichas, tablaFotos, urlFoto } from "../lib/fichas-catalogo.mjs";
+import { bucketFotos, camposFichas, camposFotos, camposOrdenFotos, filasFotosCompletas, firmarFotos, imagenesDeEtapa, moverImagen, prepararFoto, slugPlanta, tablaFichas, tablaFotos, tablaOrdenFotos, urlFoto } from "../lib/fichas-catalogo.mjs";
+
+import Ilustracion from "../components/Ilustracion";
 
 const campo = "mt-1 w-full rounded-lg border border-selva/20 bg-white px-3 py-2 text-selva";
 const boton = "rounded-lg bg-selva px-4 py-2 text-sm font-semibold text-white disabled:opacity-50";
@@ -63,6 +65,8 @@ function EditarFicha({ planta, plantas, guardar, cancelar }) {
 function FotosFicha({ planta }) {
   const [etapa, setEtapa] = useState(ETAPAS[0].id);
   const [guardadas, setGuardadas] = useState(null);
+  const [orden, setOrden] = useState(undefined);
+  const mutando = useRef(false);
   const [archivo, setArchivo] = useState(null);
   const [reinicio, setReinicio] = useState(0);
   const [revision, setRevision] = useState(0);
@@ -72,24 +76,59 @@ function FotosFicha({ planta }) {
     let activo = true;
     (async () => {
       try {
-        const { data, error } = await supabase.from(tablaFotos).select(camposFotos).eq("planta", planta.slug).eq("etapa", etapa).order("ruta");
-        if (error) throw error;
-        const filas = await firmarFotos(supabase, data ?? []);
-        if (activo) setGuardadas(filas);
+        const [respuesta, ordenRespuesta] = await Promise.all([
+          supabase.from(tablaFotos).select(camposFotos, { count: "exact" }).eq("planta", planta.slug).eq("etapa", etapa).order("ruta"),
+          supabase.from(tablaOrdenFotos).select(camposOrdenFotos).eq("planta", planta.slug).eq("etapa", etapa).maybeSingle(),
+        ]);
+        const data = filasFotosCompletas(respuesta);
+        if (data === null) throw new Error("Consulta incompleta");
+        if (activo) {
+          setOrden(ordenRespuesta.error ? undefined : ordenRespuesta.data ?? null);
+          if (ordenRespuesta.error) setAviso({ error: "No se pudo leer el orden. Puedes gestionar fotos, pero no cambiar su orden hasta recargar." });
+        }
+        try {
+          const filas = await firmarFotos(supabase, data);
+          if (activo) setGuardadas(filas);
+        } catch {
+          if (activo) { setGuardadas(data); setAviso({ error: "No se pudieron cargar todas las miniaturas. Puedes recargar las fotos." }); }
+        }
       } catch {
         if (activo) setAviso({ error: "No se pudieron cargar todas las fotos. Recarga e inténtalo de nuevo." });
       }
     })();
     return () => { activo = false; };
   }, [planta.slug, etapa, revision]);
+  const modelo = PLANTAS.find((p) => p.planta === planta.slug && p.etapa === etapa) ?? PLANTAS[0];
   const originales = PLANTAS.find((p) => p.planta === planta.slug && p.etapa === etapa)?.fotos ?? [];
-  const fotos = (guardadas ?? []).filter((f) => f.origen === "subida").concat(originales.map((ruta) =>
-    guardadas?.find((f) => f.ruta === ruta) ?? { ruta, origen: "base", oculta:false, url:ruta }));
-  function recargar() { setGuardadas(null); setRevision((v) => v + 1); }
+  const fotos = imagenesDeEtapa({ planta: planta.slug, etapa, fotos: originales }, guardadas, orden?.orden, true);
+  function recargar() { setGuardadas(null); setOrden(undefined); setRevision((v) => v + 1); }
+
+  async function mover(foto, paso) {
+    if (mutando.current || ocupado || !guardadas || orden === undefined) return;
+    const nuevo = moverImagen(fotos, foto.ruta, paso);
+    if (nuevo === fotos) return;
+    if (nuevo.length > 500) { setAviso({ error: "No se pudo guardar: el máximo de imágenes ordenables por etapa es 500." }); return; }
+    mutando.current = true;
+    setOcupado(true);
+    setAviso(null);
+    try {
+      const tabla = supabase.from(tablaOrdenFotos);
+      const claves = nuevo.map((f) => f.ruta);
+      const consulta = orden
+        ? tabla.update({ orden: claves, revision: orden.revision + 1 }).eq("planta", planta.slug).eq("etapa", etapa).eq("revision", orden.revision)
+        : tabla.insert({ planta: planta.slug, etapa, orden: claves });
+      const { data, error } = await consulta.select(camposOrdenFotos).maybeSingle();
+      if (error || !data) throw new Error("No se guardó el orden. Recarga las fotos y vuelve a intentarlo.");
+      setOrden(data);
+      setAviso({ ok: "Orden guardado." });
+    } catch (error) { setAviso({ error: error.message }); }
+    finally { mutando.current = false; setOcupado(false); }
+  }
 
   async function subir(e) {
     e.preventDefault();
-    if (ocupado || !archivo || !guardadas) return;
+    if (mutando.current || ocupado || !archivo || !guardadas) return;
+    mutando.current = true;
     setOcupado(true);
     setAviso(null);
     try {
@@ -105,11 +144,12 @@ function FotosFicha({ planta }) {
       setAviso({ ok: "Foto agregada." });
       recargar();
     } catch (error) { setAviso({ error: error.message }); }
-    finally { setOcupado(false); }
+    finally { mutando.current = false; setOcupado(false); }
   }
 
   async function cambiar(foto) {
-    if (ocupado || !guardadas) return;
+    if (mutando.current || ocupado || !guardadas || foto.origen === "ilustracion") return;
+    mutando.current = true;
     setOcupado(true);
     setAviso(null);
     try {
@@ -122,16 +162,16 @@ function FotosFicha({ planta }) {
       setAviso({ ok: data.oculta ? "Foto retirada del catálogo." : "Foto visible en el catálogo." });
       recargar();
     } catch (error) { setAviso({ error: error.message }); }
-    finally { setOcupado(false); }
+    finally { mutando.current = false; setOcupado(false); }
   }
 
   return <div className="mt-6 border-t border-selva/10 pt-5">
     <h3 className="font-display text-2xl font-semibold text-selva">Fotos por etapa</h3>
-    <p className="mb-3 text-sm text-musgo">Quitar retira la foto del catálogo y la galería. Puedes volver a mostrarla.</p>
+    <p className="mb-3 text-sm text-musgo">Usa las flechas para guardar el orden de cada etapa; la primera imagen visible aparece en la tarjeta. La ilustración siempre se conserva. Quitar foto la retira del catálogo y de la galería; puedes restaurarla.</p>
     <div className="flex flex-wrap items-end gap-3">
       <label className="text-sm font-semibold text-selva">Etapa de las fotos
         <select className={campo} value={etapa} disabled={ocupado} onChange={(e) => {
-          setEtapa(e.target.value); setGuardadas(null); setArchivo(null); setReinicio((r) => r + 1); setAviso(null);
+          setEtapa(e.target.value); setGuardadas(null); setOrden(undefined); setArchivo(null); setReinicio((r) => r + 1); setAviso(null);
         }}>{ETAPAS.map((e) => <option key={e.id} value={e.id}>{e.label}</option>)}</select>
       </label>
       <button type="button" className="pb-2 text-sm text-selva underline" disabled={ocupado}
@@ -146,14 +186,20 @@ function FotosFicha({ planta }) {
     </form>
     {aviso?.error && <p role="alert" className="text-sm text-red-800">{aviso.error}</p>}
     {aviso?.ok && <p role="status" className="text-sm text-selva">{aviso.ok}</p>}
-    {guardadas && !fotos.length && <p className="text-sm text-musgo">Sin fotos en esta etapa.</p>}
-    {guardadas && <ul className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4 md:grid-cols-6">
-      {fotos.map((f,i) => <li key={f.ruta} className="rounded-lg border border-selva/10 p-2">
-        {f.url && <img className="aspect-square w-full rounded-md object-cover" loading="lazy" src={urlFoto(f.url,import.meta.env.BASE_URL)} alt={`${planta.nombre}, foto ${i+1}`} />}
-        <button type="button" disabled={ocupado} className="mt-2 block text-sm text-selva underline"
+    {guardadas && <ul className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+      {fotos.map((f,i) => <li key={f.ruta} className="min-w-0 rounded-lg border border-selva/10 p-2">
+        {f.origen === "ilustracion" ? <div className="aspect-square overflow-hidden rounded-md" style={{ background: modelo.fondo }}>
+          <Ilustracion ilustracion={modelo.ilustracion} etapa={etapa} className="h-full w-full" />
+        </div> : f.url ? <img className="aspect-square w-full rounded-md object-cover" loading="lazy" src={urlFoto(f.url,import.meta.env.BASE_URL)} alt={`${planta.nombre}, foto ${i+1}`} /> : <div className="aspect-square rounded-md bg-selva/5 p-2 text-xs">Vista previa no disponible</div>}
+        <p className="mt-2 text-xs font-semibold text-selva">{i+1}. {f.origen === "ilustracion" ? "Ilustración protegida" : f.oculta ? "Foto retirada" : "Foto visible"}</p>
+        <div className="mt-1 flex flex-wrap gap-1">
+          <button type="button" disabled={ocupado || orden === undefined || i === 0} className={secundario} aria-label={`Mover imagen ${i+1} antes`} onClick={() => mover(f,-1)}>↑</button>
+          <button type="button" disabled={ocupado || orden === undefined || i === fotos.length-1} className={secundario} aria-label={`Mover imagen ${i+1} después`} onClick={() => mover(f,1)}>↓</button>
+        </div>
+        {f.origen !== "ilustracion" && <button type="button" disabled={ocupado} className="mt-2 block text-sm text-selva underline"
           aria-label={`${f.oculta ? "Mostrar" : "Quitar"} foto ${i+1}`} onClick={() => cambiar(f)}>
-          {f.oculta ? "Volver a mostrar" : "Quitar"}
-        </button>
+          {f.oculta ? "Volver a mostrar" : "Quitar foto"}
+        </button>}
       </li>)}
     </ul>}
   </div>;

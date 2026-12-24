@@ -11,8 +11,8 @@ export default function Galeria() {
   const [abierta, setAbierta] = useState(null);
 
   const { productos, estadoFotos } = useCatalogo();
-  const FOTOS = useMemo(() => productos.flatMap((p) => (p.fotos ?? []).map((src) => ({
-    src: urlFoto(src, import.meta.env.BASE_URL), planta:p.planta, nombre:p.nombre, etapa:p.etapa,
+  const FOTOS = useMemo(() => productos.flatMap((p) => (p.imagenes ?? (p.fotos ?? []).map(url => ({ ruta: url, url }))).filter(f => f.url).map((f) => ({
+    id: JSON.stringify([p.id, f.ruta]), src: urlFoto(f.url, import.meta.env.BASE_URL), planta:p.planta, nombre:p.nombre, etapa:p.etapa,
     etapaLabel: ETAPAS.find((e) => e.id === p.etapa)?.label ?? p.etapa,
   }))), [productos]);
   const conFotos = useMemo(() => [...new Map(FOTOS.map((f) => [f.planta, {slug:f.planta,nombre:f.nombre}])).values()], [FOTOS]);
@@ -22,19 +22,24 @@ export default function Galeria() {
     [etapa, planta, FOTOS]
   );
 
+  const indice = lista.findIndex((f) => f.id === abierta);
+  const foto = indice >= 0 ? lista[indice] : null;
+  const avanzar = (paso) => setAbierta((id) => {
+    const i = lista.findIndex((f) => f.id === id);
+    return i < 0 ? null : lista[(i + paso + lista.length) % lista.length].id;
+  });
   useEffect(() => {
     if (abierta === null) return;
-    if (!lista.length || abierta >= lista.length) { setAbierta(null); return; }
+    if (indice < 0) { setAbierta(null); return; }
     const tecla = (e) => {
       if (e.key === "Escape") setAbierta(null);
-      if (e.key === "ArrowRight") setAbierta((i) => (i + 1) % lista.length);
-      if (e.key === "ArrowLeft") setAbierta((i) => (i - 1 + lista.length) % lista.length);
+      if (e.key === "ArrowRight") avanzar(1);
+      if (e.key === "ArrowLeft") avanzar(-1);
     };
     window.addEventListener("keydown", tecla);
     return () => window.removeEventListener("keydown", tecla);
-  }, [abierta, lista.length]);
+  }, [abierta, indice, lista]);
 
-  const foto = abierta !== null ? lista[abierta] : null;
   const pestañas = [{ id: "todas", label: "Todas" }, ...ETAPAS.map((e) => ({ id: e.id, label: e.label }))];
 
   return (
@@ -87,12 +92,12 @@ export default function Galeria() {
             {lista.map((f, i) => (
               <motion.button
                 layout
-                key={f.src}
+                key={f.id}
                 initial={{ opacity: 0, scale: 0.95 }}
                 animate={{ opacity: 1, scale: 1 }}
                 exit={{ opacity: 0, scale: 0.95 }}
                 transition={{ duration: 0.3 }}
-                onClick={() => setAbierta(i)}
+                onClick={() => setAbierta(f.id)}
                 className="group relative aspect-[4/5] cursor-zoom-in overflow-hidden rounded-2xl bg-papel"
               >
                 <img src={f.src} alt={`${f.nombre}, ${f.etapaLabel}`} loading="lazy" className="size-full object-cover transition-transform duration-700 group-hover:scale-105" />
@@ -126,7 +131,7 @@ export default function Galeria() {
               <Icono.cerrar className="size-5" />
             </button>
             <motion.img
-              key={foto.src}
+              key={foto.id}
               src={foto.src}
               alt={`${foto.nombre}, ${foto.etapaLabel}`}
               initial={{ opacity: 0, scale: 0.97 }}
@@ -135,16 +140,16 @@ export default function Galeria() {
               onClick={(e) => e.stopPropagation()}
             />
             <div className="mt-4 flex items-center gap-4 text-papel" onClick={(e) => e.stopPropagation()}>
-              <button onClick={() => setAbierta((i) => (i - 1 + lista.length) % lista.length)} className="grid size-11 cursor-pointer place-items-center rounded-full bg-papel/10 text-xl" aria-label="Foto anterior">
+              <button onClick={() => avanzar(-1)} className="grid size-11 cursor-pointer place-items-center rounded-full bg-papel/10 text-xl" aria-label="Foto anterior">
                 ‹
               </button>
               <div className="text-center">
                 <p className="font-display text-2xl">{foto.nombre}</p>
                 <p className="text-xs tracking-[0.16em] text-terracota-claro uppercase">
-                  {foto.etapaLabel} · {abierta + 1} de {lista.length}
+                  {foto.etapaLabel} · {indice + 1} de {lista.length}
                 </p>
               </div>
-              <button onClick={() => setAbierta((i) => (i + 1) % lista.length)} className="grid size-11 cursor-pointer place-items-center rounded-full bg-papel/10 text-xl" aria-label="Foto siguiente">
+              <button onClick={() => avanzar(1)} className="grid size-11 cursor-pointer place-items-center rounded-full bg-papel/10 text-xl" aria-label="Foto siguiente">
                 ›
               </button>
             </div>
